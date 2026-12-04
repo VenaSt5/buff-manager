@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менеджер Бафов</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Менеджер Бафов</h1>
+            <p class="subtitle">Управление очередью и ускорениями</p>
+        </header>
+
+        <!-- Форма добавления -->
+        <section class="card add-section">
+            <h2>Добавить в очередь</h2>
+            <form id="add-form">
+                <div class="input-group">
+                    <label>Игрок</label>
+                    <select id="add-player" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Тип</label>
+                    <select id="add-type" required>
+                        <option value="Стройка">Стройка</option>
+                        <option value="Исследование">Исследование</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Дата старта</label>
+                    <input type="date" id="add-date" required>
+                </div>
+                <div class="input-group">
+                    <label>Всего дней</label>
+                    <input type="number" id="add-days" placeholder="25" min="1" value="25" required>
+                </div>
+                <button type="submit" class="primary-btn">Добавить</button>
+            </form>
+        </section>
+
+        <!-- Фильтр -->
+        <div class="filter-bar">
+            <span>Фильтр:</span>
+            <select id="filter-type">
+                <option value="Все">Все</option>
+                <option value="Стройка">Стройка</option>
+                <option value="Исследование">Исследование</option>
+            </select>
+        </div>
+
+        <!-- Список очереди -->
+        <section id="queue-list"></section>
+
+        <!-- История -->
+        <section class="card history-section">
+            <h2>📜 Последние действия</h2>
+            <div id="history-list" class="history-list">
+                <p class="empty-text">История пуста.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
