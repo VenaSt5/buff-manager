@@ -221,6 +221,11 @@ async function deleteRow(rowId, playerName) {
     await loadHistory();
 }
 
+async function logHistory(event) {
+    const { error } = await db.from('history').insert([{ event: event }]);
+    if (error) console.error("Ошибка записи в историю:", error);
+}
+
 async function loadHistory() {
     const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(20);
     if (error) { console.error("Ошибка истории:", error); return; }
