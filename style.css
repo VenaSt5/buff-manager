@@ -1,13 +1,13 @@
 :root {
-    --bg: #121212;
-    --card-bg: #1e1e1e;
-    --text: #e0e0e0;
-    --text-muted: #888;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --danger: #ef4444;
-    --success: #22c55e;
-    --border: #333;
+    --bg: #fdf2f8; /* Очень нежный розовый фон */
+    --card-bg: #ffffff; /* Белые карточки */
+    --text: #4a4a4a; /* Темно-серый текст, чтобы не резал глаза */
+    --text-muted: #9ca3af; /* Серый для подписей */
+    --accent: #ec4899; /* Яркий розовый для кнопок */
+    --accent-hover: #db2777; /* Темнее при наведении */
+    --danger: #ef4444; 
+    --success: #10b981;
+    --border: #fbcfe8; /* Светло-розовая обводка */
 }
 
 * {
@@ -34,15 +34,15 @@ header {
     margin-bottom: 30px;
 }
 
-h1 { font-size: 1.8rem; margin-bottom: 5px; }
-.subtitle { color: var(--text-muted); font-size: 0.9rem; }
-h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+h1 { font-size: 1.8rem; margin-bottom: 5px; color: #831843; }
+.subtitle { color: var(--accent); font-size: 0.9rem; font-weight: 500; }
+h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
 
 .card {
     background: var(--card-bg);
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 10px rgba(236, 72, 153, 0.1); /* Розоватая тень */
     margin-bottom: 20px;
 }
 
@@ -62,14 +62,15 @@ h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 1px solid var(--bord
 
 input, select {
     padding: 10px;
-    background: #2a2a2a;
+    background: #fff;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     color: var(--text);
     font-size: 1rem;
     outline: none;
+    transition: 0.2s;
 }
-input:focus, select:focus { border-color: var(--accent); }
+input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
 
 .primary-btn {
     grid-column: span 2;
@@ -77,7 +78,7 @@ input:focus, select:focus { border-color: var(--accent); }
     color: white;
     border: none;
     padding: 12px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
@@ -95,6 +96,7 @@ input:focus, select:focus { border-color: var(--accent); }
     background: var(--card-bg);
     padding: 10px 20px;
     border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(236, 72, 153, 0.05);
 }
 .filter-bar select { flex-grow: 1; }
 
@@ -104,11 +106,12 @@ input:focus, select:focus { border-color: var(--accent); }
     padding: 20px;
     border-radius: 12px;
     margin-bottom: 15px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.1);
+    border-left: 5px solid var(--accent);
 }
 
 .player-header { display: flex; justify-content: space-between; align-items: flex-start; }
-.player-info h3 { font-size: 1.1rem; }
+.player-info h3 { font-size: 1.1rem; color: #831843; }
 .player-info p { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
 
 .status-badge {
@@ -119,9 +122,9 @@ input:focus, select:focus { border-color: var(--accent); }
     font-weight: bold;
     margin-top: 8px;
 }
-.status-Вработе { background: #333; color: #ccc; }
-.status-Ускорен { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
-.status-Закончено { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+.status-Вработе { background: #fce7f3; color: #be185d; }
+.status-Ускорен { background: #e0e7ff; color: #4338ca; }
+.status-Закончено { background: #d1fae5; color: #047857; }
 
 .del-btn {
     background: transparent;
@@ -139,10 +142,10 @@ progress {
     width: 100%;
     height: 8px;
     border-radius: 4px;
-    -webkit-appearance: none; /* для Safari и старых Chrome */
-    appearance: none;         /* стандартное свойство для всех современных браузеров */
+    -webkit-appearance: none;
+    appearance: none;
 }
-progress::-webkit-progress-bar { background: #333; border-radius: 4px; }
+progress::-webkit-progress-bar { background: #fce7f3; border-radius: 4px; }
 progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
 
 /* Блок бафов */
@@ -152,32 +155,32 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
     align-items: center;
     flex-wrap: wrap;
     padding-top: 15px;
-    border-top: 1px solid var(--border);
+    border-top: 1px dashed var(--border);
 }
 
 .buff-btn-group {
     display: flex;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
 }
 
 .buff-btn-group button {
-    background: #2a2a2a;
-    color: var(--text);
+    background: #fff;
+    color: #831843;
     border: none;
     padding: 6px 12px;
     cursor: pointer;
     font-size: 0.85rem;
     transition: 0.2s;
 }
-.buff-btn-group button:hover { background: #3a3a3a; }
+.buff-btn-group button:hover { background: var(--bg); }
 .buff-btn-group .minus {
-    background: rgba(239, 68, 68, 0.1);
+    background: #fef2f2;
     color: var(--danger);
     border-left: 1px solid var(--border);
 }
-.buff-btn-group .minus:hover { background: rgba(239, 68, 68, 0.2); }
+.buff-btn-group .minus:hover { background: #fee2e2; }
 
 .who-select {
     flex-grow: 1;
@@ -187,19 +190,19 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
 }
 
 .clear-btn {
-    background: rgba(239, 68, 68, 0.1);
+    background: #fef2f2;
     color: var(--danger);
-    border: 1px solid var(--danger);
-    border-radius: 6px;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
     padding: 6px 10px;
     cursor: pointer;
     font-size: 0.85rem;
 }
-.clear-btn:hover { background: rgba(239, 68, 68, 0.2); }
+.clear-btn:hover { background: #fee2e2; }
 
 /* История */
 .history-section { margin-top: 30px; }
 .history-list { max-height: 250px; overflow-y: auto; font-size: 0.85rem; }
-.history-list p { padding: 5px 0; border-bottom: 1px dashed var(--border); color: var(--text-muted); }
+.history-list p { padding: 6px 0; border-bottom: 1px dashed var(--border); color: #6b7280; }
 .history-list p:last-child { border-bottom: none; }
 .empty-text { color: var(--text-muted); font-style: italic; }

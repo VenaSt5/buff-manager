@@ -221,11 +221,6 @@ async function deleteRow(rowId, playerName) {
     await loadHistory();
 }
 
-async function logHistory(event) {
-    await db.from('queue').insert([{ event: event }]); // Внимание: в вашем коде должно быть db.from('history'), проверьте!
-}
-// (В файле выше я заметил опечатку в моем старом коде: logHistory должен писать в 'history', а не 'queue'. Исправьте это, если у вас так же)
-
 async function loadHistory() {
     const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(20);
     if (error) { console.error("Ошибка истории:", error); return; }
@@ -236,7 +231,16 @@ async function loadHistory() {
         return;
     }
     
-    list.innerHTML = data.map(h => `<p>[${new Date(h.created_at).toLocaleString()}] ${h.event}</p>`).join('');
+    list.innerHTML = data.map(h => {
+        // Форматируем время: ЧЧ:ММ:СС
+        const dateObj = new Date(h.created_at);
+        const timeString = dateObj.toLocaleTimeString('ru-RU', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
+        });
+        return `<p>[${timeString}] ${h.event}</p>`;
+    }).join('');
 }
 
 init();
