@@ -20,61 +20,60 @@
 body {
     background-color: var(--bg);
     color: var(--text);
-    padding: 20px;
-    line-height: 1.5;
+    padding: 15px; /* Уменьшили отступы по краям */
+    line-height: 1.4;
 }
 
 .container { max-width: 1200px; margin: 0 auto; }
 
-header { text-align: center; margin-bottom: 30px; }
-h1 { font-size: 1.8rem; margin-bottom: 5px; color: #831843; }
-.subtitle { color: var(--accent); font-size: 0.9rem; font-weight: 500; }
-h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+header { text-align: center; margin-bottom: 15px; }
+h1 { font-size: 1.5rem; margin-bottom: 3px; color: #831843; }
+.subtitle { color: var(--accent); font-size: 0.8rem; font-weight: 500; }
+h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 5px; }
 
+/* Форма добавления (оставляем просторной) */
 .card {
     background: var(--card-bg);
-    padding: 20px;
-    border-radius: 12px;
+    padding: 15px;
+    border-radius: 10px;
     box-shadow: 0 4px 10px rgba(236, 72, 153, 0.1);
-    margin-bottom: 20px;
+    margin-bottom: 15px;
 }
 
-/* Форма */
 #add-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 15px;
+    gap: 10px;
 }
-
 @media (max-width: 600px) { #add-form { grid-template-columns: 1fr; } }
 
-.input-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
-.input-group label { font-size: 0.85rem; color: var(--text-muted); }
+.input-group { display: flex; flex-direction: column; gap: 3px; position: relative; }
+.input-group label { font-size: 0.8rem; color: var(--text-muted); }
 
 input[type="text"], input[type="date"], input[type="number"] {
-    padding: 10px;
+    padding: 8px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 6px;
     color: var(--text);
-    font-size: 1rem;
+    font-size: 0.9rem;
     outline: none;
     transition: 0.2s;
     width: 100%;
 }
-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); }
 
-/* Радио-кнопки (таблетки) */
-.radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Радио-кнопки */
+.radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .radio-btn input[type="radio"] { display: none; }
 .radio-btn span {
     display: inline-block;
-    padding: 8px 16px;
+    padding: 6px 12px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: 15px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     transition: 0.2s;
     color: var(--text-muted);
 }
@@ -89,9 +88,9 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 1
     background: var(--accent);
     color: white;
     border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 1rem;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 0.95rem;
     font-weight: bold;
     cursor: pointer;
     transition: 0.2s;
@@ -103,27 +102,27 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 1
 .filter-bar {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 15px;
     background: var(--card-bg);
-    padding: 15px 20px;
-    border-radius: 12px;
+    padding: 10px 15px;
+    border-radius: 10px;
     box-shadow: 0 2px 5px rgba(236, 72, 153, 0.05);
     flex-wrap: wrap;
+    font-size: 0.9rem;
 }
 
-/* Выпадающий список поиска */
+/* Выпадающий список */
 .custom-select-wrapper { position: relative; }
-
 .dropdown-list {
     display: none;
     position: absolute;
-    top: calc(100% + 5px); /* Чуть ниже поля ввода */
+    top: calc(100% + 2px);
     left: 0;
     right: 0;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 6px;
     max-height: 200px;
     overflow-y: auto;
     z-index: 100;
@@ -131,10 +130,10 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 1
 }
 .dropdown-list.active { display: block; }
 .dropdown-item {
-    padding: 10px;
+    padding: 8px 10px;
     cursor: pointer;
     border-bottom: 1px solid #f3f4f6;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
 }
 .dropdown-item:hover { background: var(--bg); color: var(--accent); }
 
@@ -142,33 +141,39 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 1
 #queue-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 15px;
 }
 @media (max-width: 900px) { #queue-container { grid-template-columns: 1fr; } }
 
-.queue-section h2 { font-size: 1.1rem; color: #831843; }
-.queue-list { display: flex; flex-direction: column; gap: 10px; }
+.queue-section h2 { font-size: 1rem; color: #831843; margin-bottom: 8px; }
+.queue-list { display: flex; flex-direction: column; gap: 8px; }
 
-/* Карточка игрока */
+/* --- КОМПАКТНАЯ КАРТОЧКА ИГРОКА --- */
 .player-card {
     background: var(--card-bg);
-    padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.1);
-    border-left: 5px solid var(--accent);
+    padding: 10px 12px; /* Уменьшили внутренние отступы */
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(236, 72, 153, 0.08);
+    border-left: 4px solid var(--accent);
 }
 
-.player-header { display: flex; justify-content: space-between; align-items: flex-start; }
-.player-info h3 { font-size: 1rem; color: #831843; }
-.player-info p { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+/* Верхняя часть: Ник, инфа и корзина в одну строку */
+.player-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; /* Выравниваем по центру */
+    margin-bottom: 5px;
+}
+.player-info { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.player-info h3 { font-size: 0.95rem; color: #831843; margin: 0; }
+.player-info p { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
 
 .status-badge {
     display: inline-block;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.65rem;
     font-weight: bold;
-    margin-top: 5px;
 }
 .status-Вработе { background: #fce7f3; color: #be185d; }
 .status-Ускорен { background: #e0e7ff; color: #4338ca; }
@@ -178,38 +183,39 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 1
     background: transparent;
     border: none;
     cursor: pointer;
-    font-size: 1.2rem;
-    opacity: 0.5;
+    font-size: 1rem;
+    opacity: 0.4;
     transition: 0.2s;
+    padding: 0 5px;
 }
 .del-btn:hover { opacity: 1; }
 
-.progress-container { margin: 10px 0; }
-.progress-text { font-size: 0.8rem; margin-bottom: 5px; display: flex; justify-content: space-between; }
+/* Прогресс-бар */
+.progress-container { margin: 5px 0; }
+.progress-text { font-size: 0.75rem; margin-bottom: 2px; display: flex; justify-content: space-between; }
 progress {
     width: 100%;
-    height: 6px;
-    border-radius: 4px;
+    height: 4px; /* Тоньше полоска */
+    border-radius: 2px;
     -webkit-appearance: none;
     appearance: none;
 }
-progress::-webkit-progress-bar { background: #fce7f3; border-radius: 4px; }
-progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+progress::-webkit-progress-bar { background: #fce7f3; border-radius: 2px; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; }
 
-/* Блок бафов */
+/* Блок бафов (в одну строку) */
 .buff-row {
     display: flex;
     gap: 5px;
     align-items: center;
-    flex-wrap: wrap;
-    padding-top: 10px;
+    padding-top: 6px;
     border-top: 1px dashed var(--border);
 }
 
 .buff-btn-group {
     display: flex;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
 }
 
@@ -217,9 +223,9 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
     background: #fff;
     color: #831843;
     border: none;
-    padding: 4px 8px;
+    padding: 2px 6px;
     cursor: pointer;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     transition: 0.2s;
 }
 .buff-btn-group button:hover { background: var(--bg); }
@@ -227,32 +233,35 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
     background: #fef2f2;
     color: var(--danger);
     border-left: 1px solid var(--border);
+    padding: 2px 4px;
 }
-.buff-btn-group .minus:hover { background: #fee2e2; }
 
+/* Выбор "Кто скинул" */
 .who-select {
     flex-grow: 1;
-    min-width: 100px;
-    padding: 4px;
-    font-size: 0.75rem;
+    min-width: 80px;
+    padding: 3px;
+    font-size: 0.7rem;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 4px;
+    height: 24px; /* Фиксируем высоту */
 }
 
 .clear-btn {
     background: #fef2f2;
     color: var(--danger);
     border: 1px solid #fca5a5;
-    border-radius: 6px;
-    padding: 4px 8px;
+    border-radius: 4px;
+    padding: 2px 6px;
     cursor: pointer;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+    height: 24px;
 }
 .clear-btn:hover { background: #fee2e2; }
 
 /* История */
-.history-section { margin-top: 30px; }
-.history-list { max-height: 250px; overflow-y: auto; font-size: 0.85rem; }
-.history-list p { padding: 6px 0; border-bottom: 1px dashed var(--border); color: #6b7280; }
+.history-section { margin-top: 20px; }
+.history-list { max-height: 200px; overflow-y: auto; font-size: 0.8rem; }
+.history-list p { padding: 4px 0; border-bottom: 1px dashed var(--border); color: #6b7280; }
 .history-list p:last-child { border-bottom: none; }
-.empty-text { color: var(--text-muted); font-style: italic; font-size: 0.9rem; }
+.empty-text { color: var(--text-muted); font-style: italic; font-size: 0.8rem; }
