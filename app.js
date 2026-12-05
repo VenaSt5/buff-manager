@@ -7,59 +7,87 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let playersList = [];
 let currentFilter = "Все";
+let selectedPlayerName = "";
 
-// Главная функция инициализации
 async function init() {
-    // Автоматическая подстановка сегодняшней даты
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
         dateInput.value = new Date().toISOString().split('T')[0];
     }
 
-    // Первичная загрузка всех данных
     await refreshUI();
     
-    // Обработчики событий
+    // Обработка формы
     document.getElementById('add-form').addEventListener('submit', addQueueItem);
-    document.getElementById('filter-type').addEventListener('change', (e) => {
-        currentFilter = e.target.value;
-        loadQueue(); // При смене фильтра грузим только очередь
+    
+    // Поиск по игрокам (автодополнение)
+    const searchInput = document.getElementById('player-search');
+    const dropdown = document.getElementById('player-dropdown');
+    
+    searchInput.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        selectedPlayerName = ""; // Сбрасываем выбор при вводе
+        
+        if (val.length === 0) {
+            dropdown.classList.remove('active');
+            return;
+        }
+        
+        const filtered = playersList.filter(p => p.toLowerCase().includes(val));
+        if (filtered.length > 0) {
+            dropdown.innerHTML = filtered.map(p => `<div class="dropdown-item" onclick="selectPlayer('${p.replace(/'/g, "\\'")}')">${p}</div>`).join('');
+            dropdown.classList.add('active');
+        } else {
+            dropdown.classList.remove('active');
+        }
+    });
+    
+    // Скрываем список при клике вне его
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.remove('active');
+        }
+    });
+
+    // Фильтр
+    document.querySelectorAll('input[name="filter-type"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            currentFilter = e.target.value;
+            loadQueue();
+        });
     });
 }
 
-// ЕДИНАЯ функция для обновления всего интерфейса
+// Выбор игрока из выпадающего списка
+window.selectPlayer = function(name) {
+    selectedPlayerName = name;
+    document.getElementById('player-search').value = name;
+    document.getElementById('player-dropdown').classList.remove('active');
+};
+
 async function refreshUI() {
     await Promise.all([loadPlayers(), loadQueue(), loadHistory()]);
 }
 
-// Загрузка игроков (для выпадающих списков)
 async function loadPlayers() {
     const { data, error } = await db.from('players').select('name').order('name');
     if (error) { console.error("Ошибка загрузки игроков:", error); return; }
-    
     playersList = data.map(p => p.name);
-    const select = document.getElementById('add-player');
-    // Запоминаем, кого выбрал пользователь, чтобы не сбросить выбор
-    const currentSelected = select.value;
-    
-    select.innerHTML = playersList.map(p => `<option value="${p}">${p}</option>`).join('');
-    
-    // Возвращаем выбор, если он был
-    if (currentSelected && playersList.includes(currentSelected)) {
-        select.value = currentSelected;
-    }
 }
 
-// Добавление в очередь
 async function addQueueItem(e) {
     e.preventDefault();
-    const player = document.getElementById('add-player').value;
-    const type = document.getElementById('add-type').value;
+    const type = document.querySelector('input[name="add-type"]:checked').value;
     const date = document.getElementById('add-date').value;
     const days = parseInt(document.getElementById('add-days').value);
 
+    if (!selectedPlayerName) {
+        alert("Пожалуйста, выберите игрока из списка!");
+        return;
+    }
+
     const { error } = await db.from('queue').insert([{
-        player_name: player,
+        player_name: selectedPlayerName,
         type: type,
         start_date: date,
         total_days: days
@@ -68,35 +96,50 @@ async function addQueueItem(e) {
     if (error) {
         alert("Ошибка добавления: " + error.message);
     } else {
-        // Сброс формы
         document.getElementById('add-form').reset();
         document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('player-search').value = "";
+        selectedPlayerName = "";
         
-        // Записываем в историю и обновляем ВЕСЬ интерфейс
-        await logHistory(`Добавлен ${player} (${type}) на ${days} дн.`);
+        await logHistory(`Добавлен ${selectedPlayerName} (${type}) на ${days} дн.`);
         await refreshUI();
     }
 }
 
-// Загрузка очереди
 async function loadQueue() {
     let query = db.from('queue').select('*').order('id');
-    if (currentFilter !== "Все") {
-        query = query.eq('type', currentFilter);
-    }
     
     const { data, error } = await query;
     if (error) { console.error("Ошибка загрузки очереди:", error); return; }
 
-    const list = document.getElementById('queue-list');
-    list.innerHTML = '';
+    const listStroyka = document.querySelector('#queue-stroyka .queue-list');
+    const listIssledovanie = document.querySelector('#queue-issledovanie .queue-list');
+    
+    listStroyka.innerHTML = '';
+    listIssledovanie.innerHTML = '';
+
+    let hasStroyka = false;
+    let hasIssledovanie = false;
 
     data.forEach(row => {
-        list.appendChild(createCard(row));
+        // Фильтрация по радио-кнопке
+        if (currentFilter !== "Все" && row.type !== currentFilter) return;
+
+        const card = createCard(row);
+        if (row.type === "Стройка") {
+            listStroyka.appendChild(card);
+            hasStroyka = true;
+        } else if (row.type === "Исследование") {
+            listIssledovanie.appendChild(card);
+            hasIssledovanie = true;
+        }
     });
+
+    // Заглушки, если пусто
+    if (!hasStroyka) listStroyka.innerHTML = '<p class="empty-text">Нет активных строек.</p>';
+    if (!hasIssledovanie) listIssledovanie.innerHTML = '<p class="empty-text">Нет активных исследований.</p>';
 }
 
-// Создание карточки игрока
 function createCard(row) {
     const div = document.createElement('div');
     div.className = 'player-card';
@@ -116,7 +159,7 @@ function createCard(row) {
     rem = Math.round(rem * 100) / 100;
 
     let statusText = "В работе";
-    let statusClass = "status-Вработе"; // В CSS этот класс записан без пробела, оставляем так для совместимости
+    let statusClass = "status-Вработе";
     if (rem < 10.99) {
         statusText = "Закончено";
         statusClass = "status-Закончено";
@@ -128,11 +171,10 @@ function createCard(row) {
     const progressVal = Math.max(0, Math.min(100, (rem / row.total_days) * 100));
     const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
 
-    // Используем data-атрибуты для безопасной передачи ID (вместо inline onclick)
     div.innerHTML = `
         <div class="player-header">
             <div class="player-info">
-                <h3>${row.player_name} (${row.type})</h3>
+                <h3>${row.player_name}</h3>
                 <p>Старт: ${row.start_date} | Всего: ${row.total_days} дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
@@ -170,7 +212,7 @@ function createBuffGroup(percent, count, rowId) {
     `;
 }
 
-// Применение бафа
+// Функция бафа (без изменений)
 async function applyBuff(rowId, percent, delta) {
     const { data: row, error: fetchErr } = await db.from('queue').select('*').eq('id', rowId).single();
     if (fetchErr || !row) return;
@@ -181,10 +223,8 @@ async function applyBuff(rowId, percent, delta) {
 
     const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
 
-    // 1. Обновляем текущую строку
     await db.from('queue').update({ [colBuff]: currentVal + delta }).eq('id', rowId);
 
-    // 2. Обновляем другие задачи этого же игрока (того же типа)
     const { data: otherRows } = await db.from('queue').select('*')
         .eq('player_name', row.player_name).eq('type', row.type).neq('id', rowId);
     
@@ -196,7 +236,6 @@ async function applyBuff(rowId, percent, delta) {
         }
     }
 
-    // 3. Обновляем задачи того, кто скинул (если указан)
     if (currentWho && currentWho !== row.player_name) {
         const { data: senderRows } = await db.from('queue').select('*')
             .eq('player_name', currentWho).eq('type', row.type);
@@ -214,10 +253,9 @@ async function applyBuff(rowId, percent, delta) {
     const logMsg = currentWho ? `${currentWho} ${action} ${percent}% на ${row.player_name}` : `${row.player_name} ${action} ${percent}%`;
     
     await logHistory(logMsg);
-    await refreshUI(); // Обновляем ВСЁ: очередь, историю и игроков
+    await refreshUI();
 }
 
-// Обновление "Кто скинул"
 async function updateSender(rowId, newWho, b5, b10, b15) {
     const updateData = {};
     if (b5 > 0) updateData['sender_5'] = newWho || null;
@@ -226,30 +264,26 @@ async function updateSender(rowId, newWho, b5, b10, b15) {
     
     if (Object.keys(updateData).length > 0) {
         await db.from('queue').update(updateData).eq('id', rowId);
-        await loadQueue(); // Здесь достаточно обновить только очередь
+        await loadQueue();
     }
 }
 
-// Очистка "Кто скинул"
 async function clearSender(rowId) {
     await db.from('queue').update({ sender_5: null, sender_10: null, sender_15: null }).eq('id', rowId);
     await loadQueue();
 }
 
-// Удаление строки
 async function deleteRow(rowId, playerName) {
     await db.from('queue').delete().eq('id', rowId);
     await logHistory(`Удален ${playerName}`);
-    await refreshUI(); // Обновляем всё
+    await refreshUI();
 }
 
-// Запись в историю
 async function logHistory(event) {
     const { error } = await db.from('history').insert([{ event: event }]);
     if (error) console.error("Ошибка записи в историю:", error);
 }
 
-// Загрузка истории
 async function loadHistory() {
     const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(20);
     if (error) { console.error("Ошибка истории:", error); return; }
@@ -269,5 +303,4 @@ async function loadHistory() {
     }).join('');
 }
 
-// Запуск
 init();
