@@ -49,7 +49,8 @@ async function init() {
     
     // Скрываем список при клике вне его
     document.addEventListener('click', (e) => {
-        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+        // Закрываем, только если кликнули НЕ по полю ввода и НЕ по выпадающему списку
+        if (e.target !== searchInput && !dropdown.contains(e.target)) {
             dropdown.classList.remove('active');
         }
     });
