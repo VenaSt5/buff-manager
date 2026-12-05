@@ -137,7 +137,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 }
 .dropdown-item:hover { background: var(--bg); color: var(--accent); }
 
-/* Очередь (две колонки) */
+/* Очередь */
 #queue-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -148,44 +148,61 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .queue-section h2 { font-size: 1rem; color: #831843; margin-bottom: 8px; }
 .queue-list { display: flex; flex-direction: column; gap: 8px; }
 
-/* --- МАКСИМАЛЬНО КОМПАКТНАЯ КАРТОЧКА --- */
+/* --- КАРТОЧКА --- */
 .player-card {
     background: var(--card-bg);
-    padding: 8px 12px; /* Уменьшили отступы */
+    padding: 8px 10px; 
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(236, 72, 153, 0.1);
     border-left: 4px solid var(--accent);
 }
 
-/* Строка 1: Игрок, Дата, Дни, Статус */
+/* Верхняя строка: Ник + Корзина */
 .player-header { 
     display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    flex-wrap: wrap;
-    margin-bottom: 4px;
+    justify-content: space-between; 
+    align-items: flex-start;
+    margin-bottom: 3px;
 }
-.player-info h3 { font-size: 0.95rem; color: #831843; margin: 0; }
-.player-info p { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
+.player-info-group { 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+    flex-wrap: wrap; 
+}
+.player-info-group h3 { font-size: 0.95rem; color: #831843; margin: 0; }
+.player-info-group p { font-size: 0.7rem; color: var(--text-muted); margin: 0; }
 
 .status-badge {
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 4px;
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: bold;
 }
 .status-Вработе { background: #fce7f3; color: #be185d; }
 .status-Ускорен { background: #e0e7ff; color: #4338ca; }
 .status-Закончено { background: #d1fae5; color: #047857; }
 
-/* Строка 2: Дни и Прогресс */
+.del-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0.5;
+    transition: 0.2s;
+    padding: 0;
+    line-height: 1;
+}
+.del-btn:hover { opacity: 1; }
+
+/* Прогресс */
 .progress-container { 
     display: flex; 
     align-items: center; 
-    gap: 8px; 
-    margin-bottom: 4px;
+    gap: 6px; 
+    margin-bottom: 6px;
 }
-.progress-text { font-size: 0.8rem; font-weight: bold; white-space: nowrap; color: var(--text); }
+.progress-text { font-size: 0.75rem; font-weight: bold; white-space: nowrap; color: var(--text); }
 progress {
     flex-grow: 1;
     height: 4px;
@@ -196,49 +213,67 @@ progress {
 progress::-webkit-progress-bar { background: #fce7f3; border-radius: 2px; }
 progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; }
 
-/* Строка 3: Бафы, Кто скинул, X, Корзина */
+/* --- НИЖНИЙ РЯД (АДАПТИВНЫЙ) --- */
 .buff-row {
     display: flex;
     gap: 4px;
     align-items: center;
+    flex-wrap: wrap; /* Позволяет переносить элементы на телефонах */
 }
 
+/* Кнопки бафов */
 .buff-btn-group {
     display: flex;
     border: 1px solid var(--border);
     border-radius: 4px;
     overflow: hidden;
-    height: 22px;
+    height: 24px; /* Чуть увеличили для удобства нажатия */
+    flex-grow: 1; /* Растягиваем кнопки, чтобы занять свободное место */
+    min-width: 60px; 
 }
 
 .buff-btn-group button {
     background: #fff;
     color: #831843;
     border: none;
-    padding: 0 6px;
+    padding: 0 4px;
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     transition: 0.2s;
+    flex-grow: 1; /* Текст внутри кнопки по центру */
+    white-space: nowrap; /* Запрещаем перенос текста внутри кнопки */
 }
 .buff-btn-group button:hover { background: var(--bg); }
 .buff-btn-group .minus {
     background: #fef2f2;
     color: var(--danger);
     border-left: 1px solid var(--border);
-    padding: 0 4px;
+    flex-grow: 0; /* Минус не растягиваем */
+    padding: 0 6px;
+}
+
+/* Группа "Кто скинул" */
+.sender-group {
+    display: flex;
+    gap: 2px;
+    height: 24px;
+    flex-grow: 1; /* Занимает оставшееся место */
+    min-width: 120px; /* Чтобы не сжималось слишком сильно */
 }
 
 .who-select {
     flex-grow: 1;
-    min-width: 70px;
     padding: 0 4px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     border: 1px solid var(--border);
     border-radius: 4px;
-    height: 22px;
+    height: 100%;
+    background: #fff;
+    color: var(--text);
+    outline: none;
 }
 
-.clear-btn, .del-btn-small {
+.clear-btn {
     background: #fef2f2;
     color: var(--danger);
     border: 1px solid #fca5a5;
@@ -246,18 +281,12 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
     padding: 0 6px;
     cursor: pointer;
     font-size: 0.75rem;
-    height: 22px;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
 }
-.del-btn-small {
-    background: transparent;
-    border: none;
-    opacity: 0.5;
-    padding: 0 2px;
-}
-.del-btn-small:hover { opacity: 1; background: transparent; }
+.clear-btn:hover { background: #fee2e2; }
 
 /* История */
 .history-section { margin-top: 20px; }

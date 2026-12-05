@@ -193,9 +193,12 @@ function createCard(row) {
 
     div.innerHTML = `
         <div class="player-header">
-            <h3 class="player-info">${row.player_name}</h3>
-            <p class="player-info" style="font-size:0.75rem; color:#9ca3af;">${row.start_date} | ${row.total_days} дн.</p>
-            <span class="status-badge ${statusClass}">${statusText}</span>
+            <div class="player-info-group">
+                <h3>${row.player_name}</h3>
+                <p>${row.start_date} | ${row.total_days} дн.</p>
+                <span class="status-badge ${statusClass}">${statusText}</span>
+            </div>
+            <button class="del-btn" onclick="deleteRow(${row.id}, '${row.player_name.replace(/'/g, "\\'")}')">🗑️</button>
         </div>
         
         <div class="progress-container">
@@ -207,12 +210,14 @@ function createCard(row) {
             ${createBuffGroup('5', b5, row.id)}
             ${createBuffGroup('10', b10, row.id)}
             ${createBuffGroup('15', b15, row.id)}
-            <select class="who-select" onchange="updateSender(${row.id}, this.value, ${b5}, ${b10}, ${b15})">
-                <option value="">Кто скинул</option>
-                ${playersList.map(p => `<option value="${p}" ${currentWho === p ? 'selected' : ''}>${p}</option>`).join('')}
-            </select>
-            <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
-            <button class="del-btn-small" onclick="deleteRow(${row.id}, '${row.player_name.replace(/'/g, "\\'")}')">🗑️</button>
+            
+            <div class="sender-group">
+                <select class="who-select" onchange="updateSender(${row.id}, this.value, ${b5}, ${b10}, ${b15})">
+                    <option value="">Кто скинул</option>
+                    ${playersList.map(p => `<option value="${p}" ${currentWho === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+                <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
+            </div>
         </div>
     `;
     return div;
