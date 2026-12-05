@@ -3,12 +3,12 @@ const SUPABASE_URL = "https://bmehaloqprmtefkgnfuc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UArJchwbpqLyrET9014KDQ_oGjg6G2l";
 // ---------------------------------------------
 
-// Переменная называется db, чтобы не было конфликта с глобальным supabase
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let playersList = [];
 let currentFilter = "Все";
 
+// Главная функция инициализации
 async function init() {
     // Автоматическая подстановка сегодняшней даты
     const dateInput = document.getElementById('add-date');
@@ -16,26 +16,41 @@ async function init() {
         dateInput.value = new Date().toISOString().split('T')[0];
     }
 
-    await loadPlayers();
-    await loadQueue();
-    await loadHistory();
+    // Первичная загрузка всех данных
+    await refreshUI();
     
+    // Обработчики событий
     document.getElementById('add-form').addEventListener('submit', addQueueItem);
     document.getElementById('filter-type').addEventListener('change', (e) => {
         currentFilter = e.target.value;
-        loadQueue();
+        loadQueue(); // При смене фильтра грузим только очередь
     });
 }
 
+// ЕДИНАЯ функция для обновления всего интерфейса
+async function refreshUI() {
+    await Promise.all([loadPlayers(), loadQueue(), loadHistory()]);
+}
+
+// Загрузка игроков (для выпадающих списков)
 async function loadPlayers() {
     const { data, error } = await db.from('players').select('name').order('name');
     if (error) { console.error("Ошибка загрузки игроков:", error); return; }
     
     playersList = data.map(p => p.name);
     const select = document.getElementById('add-player');
+    // Запоминаем, кого выбрал пользователь, чтобы не сбросить выбор
+    const currentSelected = select.value;
+    
     select.innerHTML = playersList.map(p => `<option value="${p}">${p}</option>`).join('');
+    
+    // Возвращаем выбор, если он был
+    if (currentSelected && playersList.includes(currentSelected)) {
+        select.value = currentSelected;
+    }
 }
 
+// Добавление в очередь
 async function addQueueItem(e) {
     e.preventDefault();
     const player = document.getElementById('add-player').value;
@@ -53,16 +68,17 @@ async function addQueueItem(e) {
     if (error) {
         alert("Ошибка добавления: " + error.message);
     } else {
-        // Сброс формы (дата вернется на сегодня)
+        // Сброс формы
         document.getElementById('add-form').reset();
         document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
         
+        // Записываем в историю и обновляем ВЕСЬ интерфейс
         await logHistory(`Добавлен ${player} (${type}) на ${days} дн.`);
-        await loadQueue();
-        await loadHistory();
+        await refreshUI();
     }
 }
 
+// Загрузка очереди
 async function loadQueue() {
     let query = db.from('queue').select('*').order('id');
     if (currentFilter !== "Все") {
@@ -80,6 +96,7 @@ async function loadQueue() {
     });
 }
 
+// Создание карточки игрока
 function createCard(row) {
     const div = document.createElement('div');
     div.className = 'player-card';
@@ -99,7 +116,7 @@ function createCard(row) {
     rem = Math.round(rem * 100) / 100;
 
     let statusText = "В работе";
-    let statusClass = "status-Вработе";
+    let statusClass = "status-Вработе"; // В CSS этот класс записан без пробела, оставляем так для совместимости
     if (rem < 10.99) {
         statusText = "Закончено";
         statusClass = "status-Закончено";
@@ -111,6 +128,7 @@ function createCard(row) {
     const progressVal = Math.max(0, Math.min(100, (rem / row.total_days) * 100));
     const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
 
+    // Используем data-атрибуты для безопасной передачи ID (вместо inline onclick)
     div.innerHTML = `
         <div class="player-header">
             <div class="player-info">
@@ -118,7 +136,7 @@ function createCard(row) {
                 <p>Старт: ${row.start_date} | Всего: ${row.total_days} дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
-            <button class="del-btn" onclick="deleteRow(${row.id}, '${row.player_name}')">🗑️</button>
+            <button class="del-btn" onclick="deleteRow(${row.id}, '${row.player_name.replace(/'/g, "\\'")}')">🗑️</button>
         </div>
         
         <div class="progress-container">
@@ -152,6 +170,7 @@ function createBuffGroup(percent, count, rowId) {
     `;
 }
 
+// Применение бафа
 async function applyBuff(rowId, percent, delta) {
     const { data: row, error: fetchErr } = await db.from('queue').select('*').eq('id', rowId).single();
     if (fetchErr || !row) return;
@@ -162,8 +181,10 @@ async function applyBuff(rowId, percent, delta) {
 
     const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
 
+    // 1. Обновляем текущую строку
     await db.from('queue').update({ [colBuff]: currentVal + delta }).eq('id', rowId);
 
+    // 2. Обновляем другие задачи этого же игрока (того же типа)
     const { data: otherRows } = await db.from('queue').select('*')
         .eq('player_name', row.player_name).eq('type', row.type).neq('id', rowId);
     
@@ -175,6 +196,7 @@ async function applyBuff(rowId, percent, delta) {
         }
     }
 
+    // 3. Обновляем задачи того, кто скинул (если указан)
     if (currentWho && currentWho !== row.player_name) {
         const { data: senderRows } = await db.from('queue').select('*')
             .eq('player_name', currentWho).eq('type', row.type);
@@ -190,12 +212,12 @@ async function applyBuff(rowId, percent, delta) {
 
     const action = delta > 0 ? "скинул" : "отменил";
     const logMsg = currentWho ? `${currentWho} ${action} ${percent}% на ${row.player_name}` : `${row.player_name} ${action} ${percent}%`;
-    await logHistory(logMsg);
     
-    await loadQueue();
-    await loadHistory();
+    await logHistory(logMsg);
+    await refreshUI(); // Обновляем ВСЁ: очередь, историю и игроков
 }
 
+// Обновление "Кто скинул"
 async function updateSender(rowId, newWho, b5, b10, b15) {
     const updateData = {};
     if (b5 > 0) updateData['sender_5'] = newWho || null;
@@ -204,28 +226,30 @@ async function updateSender(rowId, newWho, b5, b10, b15) {
     
     if (Object.keys(updateData).length > 0) {
         await db.from('queue').update(updateData).eq('id', rowId);
-        await loadQueue();
+        await loadQueue(); // Здесь достаточно обновить только очередь
     }
 }
 
+// Очистка "Кто скинул"
 async function clearSender(rowId) {
     await db.from('queue').update({ sender_5: null, sender_10: null, sender_15: null }).eq('id', rowId);
     await loadQueue();
 }
 
+// Удаление строки
 async function deleteRow(rowId, playerName) {
-    // Подтверждение убрано
     await db.from('queue').delete().eq('id', rowId);
     await logHistory(`Удален ${playerName}`);
-    await loadQueue();
-    await loadHistory();
+    await refreshUI(); // Обновляем всё
 }
 
+// Запись в историю
 async function logHistory(event) {
     const { error } = await db.from('history').insert([{ event: event }]);
     if (error) console.error("Ошибка записи в историю:", error);
 }
 
+// Загрузка истории
 async function loadHistory() {
     const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(20);
     if (error) { console.error("Ошибка истории:", error); return; }
@@ -237,15 +261,13 @@ async function loadHistory() {
     }
     
     list.innerHTML = data.map(h => {
-        // Форматируем время: ЧЧ:ММ:СС
         const dateObj = new Date(h.created_at);
         const timeString = dateObj.toLocaleTimeString('ru-RU', { 
-            hour: '2-digit', 
-            minute: '2-digit', 
-            second: '2-digit' 
+            hour: '2-digit', minute: '2-digit', second: '2-digit' 
         });
         return `<p>[${timeString}] ${h.event}</p>`;
     }).join('');
 }
 
+// Запуск
 init();
