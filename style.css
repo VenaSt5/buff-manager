@@ -20,8 +20,8 @@
 body {
     background-color: var(--bg);
     color: var(--text);
-    padding: 15px; /* Уменьшили отступы по краям */
-    line-height: 1.4;
+    padding: 15px;
+    line-height: 1.3;
 }
 
 .container { max-width: 1200px; margin: 0 auto; }
@@ -31,7 +31,7 @@ h1 { font-size: 1.5rem; margin-bottom: 3px; color: #831843; }
 .subtitle { color: var(--accent); font-size: 0.8rem; font-weight: 500; }
 h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 5px; }
 
-/* Форма добавления (оставляем просторной) */
+/* Форма */
 .card {
     background: var(--card-bg);
     padding: 15px;
@@ -148,29 +148,28 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .queue-section h2 { font-size: 1rem; color: #831843; margin-bottom: 8px; }
 .queue-list { display: flex; flex-direction: column; gap: 8px; }
 
-/* --- КОМПАКТНАЯ КАРТОЧКА ИГРОКА --- */
+/* --- МАКСИМАЛЬНО КОМПАКТНАЯ КАРТОЧКА --- */
 .player-card {
     background: var(--card-bg);
-    padding: 10px 12px; /* Уменьшили внутренние отступы */
+    padding: 8px 12px; /* Уменьшили отступы */
     border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(236, 72, 153, 0.08);
+    box-shadow: 0 1px 4px rgba(236, 72, 153, 0.1);
     border-left: 4px solid var(--accent);
 }
 
-/* Верхняя часть: Ник, инфа и корзина в одну строку */
+/* Строка 1: Игрок, Дата, Дни, Статус */
 .player-header { 
     display: flex; 
-    justify-content: space-between; 
-    align-items: center; /* Выравниваем по центру */
-    margin-bottom: 5px;
+    align-items: center; 
+    gap: 8px; 
+    flex-wrap: wrap;
+    margin-bottom: 4px;
 }
-.player-info { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .player-info h3 { font-size: 0.95rem; color: #831843; margin: 0; }
 .player-info p { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
 
 .status-badge {
-    display: inline-block;
-    padding: 2px 6px;
+    padding: 1px 5px;
     border-radius: 4px;
     font-size: 0.65rem;
     font-weight: bold;
@@ -179,23 +178,17 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .status-Ускорен { background: #e0e7ff; color: #4338ca; }
 .status-Закончено { background: #d1fae5; color: #047857; }
 
-.del-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 1rem;
-    opacity: 0.4;
-    transition: 0.2s;
-    padding: 0 5px;
+/* Строка 2: Дни и Прогресс */
+.progress-container { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    margin-bottom: 4px;
 }
-.del-btn:hover { opacity: 1; }
-
-/* Прогресс-бар */
-.progress-container { margin: 5px 0; }
-.progress-text { font-size: 0.75rem; margin-bottom: 2px; display: flex; justify-content: space-between; }
+.progress-text { font-size: 0.8rem; font-weight: bold; white-space: nowrap; color: var(--text); }
 progress {
-    width: 100%;
-    height: 4px; /* Тоньше полоска */
+    flex-grow: 1;
+    height: 4px;
     border-radius: 2px;
     -webkit-appearance: none;
     appearance: none;
@@ -203,13 +196,11 @@ progress {
 progress::-webkit-progress-bar { background: #fce7f3; border-radius: 2px; }
 progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; }
 
-/* Блок бафов (в одну строку) */
+/* Строка 3: Бафы, Кто скинул, X, Корзина */
 .buff-row {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     align-items: center;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border);
 }
 
 .buff-btn-group {
@@ -217,13 +208,14 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
     border: 1px solid var(--border);
     border-radius: 4px;
     overflow: hidden;
+    height: 22px;
 }
 
 .buff-btn-group button {
     background: #fff;
     color: #831843;
     border: none;
-    padding: 2px 6px;
+    padding: 0 6px;
     cursor: pointer;
     font-size: 0.7rem;
     transition: 0.2s;
@@ -233,31 +225,39 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
     background: #fef2f2;
     color: var(--danger);
     border-left: 1px solid var(--border);
-    padding: 2px 4px;
+    padding: 0 4px;
 }
 
-/* Выбор "Кто скинул" */
 .who-select {
     flex-grow: 1;
-    min-width: 80px;
-    padding: 3px;
+    min-width: 70px;
+    padding: 0 4px;
     font-size: 0.7rem;
     border: 1px solid var(--border);
     border-radius: 4px;
-    height: 24px; /* Фиксируем высоту */
+    height: 22px;
 }
 
-.clear-btn {
+.clear-btn, .del-btn-small {
     background: #fef2f2;
     color: var(--danger);
     border: 1px solid #fca5a5;
     border-radius: 4px;
-    padding: 2px 6px;
+    padding: 0 6px;
     cursor: pointer;
-    font-size: 0.7rem;
-    height: 24px;
+    font-size: 0.75rem;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.clear-btn:hover { background: #fee2e2; }
+.del-btn-small {
+    background: transparent;
+    border: none;
+    opacity: 0.5;
+    padding: 0 2px;
+}
+.del-btn-small:hover { opacity: 1; background: transparent; }
 
 /* История */
 .history-section { margin-top: 20px; }
