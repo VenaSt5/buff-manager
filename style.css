@@ -24,7 +24,7 @@ body {
     line-height: 1.5;
 }
 
-.container { max-width: 1200px; margin: 0 auto; } /* Расширили для двух колонок */
+.container { max-width: 1200px; margin: 0 auto; }
 
 header { text-align: center; margin-bottom: 30px; }
 h1 { font-size: 1.8rem; margin-bottom: 5px; color: #831843; }
@@ -51,7 +51,7 @@ h2 { font-size: 1.2rem; margin-bottom: 15px; border-bottom: 2px solid var(--bord
 .input-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
 .input-group label { font-size: 0.85rem; color: var(--text-muted); }
 
-input, select {
+input[type="text"], input[type="date"], input[type="number"] {
     padding: 10px;
     background: #fff;
     border: 1px solid var(--border);
@@ -60,8 +60,9 @@ input, select {
     font-size: 1rem;
     outline: none;
     transition: 0.2s;
+    width: 100%;
 }
-input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
 
 /* Радио-кнопки (таблетки) */
 .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -112,10 +113,12 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 }
 
 /* Выпадающий список поиска */
+.custom-select-wrapper { position: relative; }
+
 .dropdown-list {
     display: none;
     position: absolute;
-    top: 100%;
+    top: calc(100% + 5px); /* Чуть ниже поля ввода */
     left: 0;
     right: 0;
     background: #fff;
@@ -123,7 +126,7 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
     border-radius: 8px;
     max-height: 200px;
     overflow-y: auto;
-    z-index: 10;
+    z-index: 100;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 .dropdown-list.active { display: block; }
@@ -131,6 +134,7 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
     padding: 10px;
     cursor: pointer;
     border-bottom: 1px solid #f3f4f6;
+    font-size: 0.95rem;
 }
 .dropdown-item:hover { background: var(--bg); color: var(--accent); }
 
@@ -231,6 +235,8 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 4px
     min-width: 100px;
     padding: 4px;
     font-size: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
 }
 
 .clear-btn {

@@ -7,7 +7,6 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let playersList = [];
 let currentFilter = "Все";
-let selectedPlayerName = "";
 
 async function init() {
     const dateInput = document.getElementById('add-date');
@@ -23,24 +22,30 @@ async function init() {
     // Поиск по игрокам (автодополнение)
     const searchInput = document.getElementById('player-search');
     const dropdown = document.getElementById('player-dropdown');
+    const hiddenInput = document.getElementById('selected-player-value');
     
+    // При клике на поле показываем весь список
+    searchInput.addEventListener('focus', () => {
+        renderDropdown(playersList);
+    });
+
+    // При вводе текста фильтруем
     searchInput.addEventListener('input', (e) => {
         const val = e.target.value.toLowerCase();
-        selectedPlayerName = ""; // Сбрасываем выбор при вводе
-        
-        if (val.length === 0) {
-            dropdown.classList.remove('active');
-            return;
-        }
+        hiddenInput.value = ""; // Сбрасываем скрытое значение при редактировании
         
         const filtered = playersList.filter(p => p.toLowerCase().includes(val));
-        if (filtered.length > 0) {
-            dropdown.innerHTML = filtered.map(p => `<div class="dropdown-item" onclick="selectPlayer('${p.replace(/'/g, "\\'")}')">${p}</div>`).join('');
-            dropdown.classList.add('active');
-        } else {
-            dropdown.classList.remove('active');
-        }
+        renderDropdown(filtered);
     });
+    
+    function renderDropdown(list) {
+        if (list.length === 0) {
+            dropdown.innerHTML = '<div class="dropdown-item" style="color:#999; cursor:default;">Ничего не найдено</div>';
+        } else {
+            dropdown.innerHTML = list.map(p => `<div class="dropdown-item" onclick="selectPlayer('${p.replace(/'/g, "\\'")}')">${p}</div>`).join('');
+        }
+        dropdown.classList.add('active');
+    }
     
     // Скрываем список при клике вне его
     document.addEventListener('click', (e) => {
@@ -58,10 +63,10 @@ async function init() {
     });
 }
 
-// Выбор игрока из выпадающего списка
+// Глобальная функция выбора игрока
 window.selectPlayer = function(name) {
-    selectedPlayerName = name;
     document.getElementById('player-search').value = name;
+    document.getElementById('selected-player-value').value = name;
     document.getElementById('player-dropdown').classList.remove('active');
 };
 
@@ -80,14 +85,17 @@ async function addQueueItem(e) {
     const type = document.querySelector('input[name="add-type"]:checked').value;
     const date = document.getElementById('add-date').value;
     const days = parseInt(document.getElementById('add-days').value);
+    
+    // Берем ник из скрытого поля, которое заполняется при выборе
+    const playerName = document.getElementById('selected-player-value').value;
 
-    if (!selectedPlayerName) {
-        alert("Пожалуйста, выберите игрока из списка!");
+    if (!playerName) {
+        alert("Пожалуйста, выберите игрока из выпадающего списка!");
         return;
     }
 
     const { error } = await db.from('queue').insert([{
-        player_name: selectedPlayerName,
+        player_name: playerName,
         type: type,
         start_date: date,
         total_days: days
@@ -99,16 +107,15 @@ async function addQueueItem(e) {
         document.getElementById('add-form').reset();
         document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
         document.getElementById('player-search').value = "";
-        selectedPlayerName = "";
+        document.getElementById('selected-player-value').value = "";
         
-        await logHistory(`Добавлен ${selectedPlayerName} (${type}) на ${days} дн.`);
+        await logHistory(`Добавлен ${playerName} (${type}) на ${days} дн.`);
         await refreshUI();
     }
 }
 
 async function loadQueue() {
     let query = db.from('queue').select('*').order('id');
-    
     const { data, error } = await query;
     if (error) { console.error("Ошибка загрузки очереди:", error); return; }
 
@@ -122,7 +129,6 @@ async function loadQueue() {
     let hasIssledovanie = false;
 
     data.forEach(row => {
-        // Фильтрация по радио-кнопке
         if (currentFilter !== "Все" && row.type !== currentFilter) return;
 
         const card = createCard(row);
@@ -135,7 +141,6 @@ async function loadQueue() {
         }
     });
 
-    // Заглушки, если пусто
     if (!hasStroyka) listStroyka.innerHTML = '<p class="empty-text">Нет активных строек.</p>';
     if (!hasIssledovanie) listIssledovanie.innerHTML = '<p class="empty-text">Нет активных исследований.</p>';
 }
@@ -197,7 +202,7 @@ function createCard(row) {
                 <option value="">Кто скинул</option>
                 ${playersList.map(p => `<option value="${p}" ${currentWho === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
-            <button class="clear-btn" onclick="clearSender(${row.id})">❌</button>
+            <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
         </div>
     `;
     return div;
@@ -207,12 +212,11 @@ function createBuffGroup(percent, count, rowId) {
     return `
         <div class="buff-btn-group">
             <button onclick="applyBuff(${rowId}, '${percent}', 1)">${percent}% - ${count}</button>
-            <button class="minus" onclick="applyBuff(${rowId}, '${percent}', -1)">➖</button>
+            <button class="minus" onclick="applyBuff(${rowId}, '${percent}', -1)">-</button>
         </div>
     `;
 }
 
-// Функция бафа (без изменений)
 async function applyBuff(rowId, percent, delta) {
     const { data: row, error: fetchErr } = await db.from('queue').select('*').eq('id', rowId).single();
     if (fetchErr || !row) return;

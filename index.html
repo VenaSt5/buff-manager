@@ -10,19 +10,20 @@
 <body>
     <div class="container">
         <header>
-            <h1>📊 Менеджер Бафов</h1>
+            <h1>Менеджер Бафов</h1>
             <p class="subtitle">Управление очередью и ускорениями</p>
         </header>
 
         <section class="card add-section">
             <h2>Добавить в очередь</h2>
             <form id="add-form">
-                <div class="input-group">
+                <div class="input-group custom-select-wrapper">
                     <label>Игрок</label>
-                    <!-- Поиск по игрокам -->
-                    <input type="text" id="player-search" placeholder="Начните вводить имя..." autocomplete="off">
-                    <select id="add-player" required style="display: none;"></select>
+                    <!-- Поле поиска и выпадающий список -->
+                    <input type="text" id="player-search" placeholder="Выберите или введите имя..." autocomplete="off" required>
                     <div id="player-dropdown" class="dropdown-list"></div>
+                    <!-- Скрытое поле для хранения итогового выбора -->
+                    <input type="hidden" id="selected-player-value">
                 </div>
                 
                 <div class="input-group">
@@ -30,11 +31,11 @@
                     <div class="radio-group">
                         <label class="radio-btn">
                             <input type="radio" name="add-type" value="Стройка" checked>
-                            <span>🏗️ Стройка</span>
+                            <span>Стройка</span>
                         </label>
                         <label class="radio-btn">
                             <input type="radio" name="add-type" value="Исследование">
-                            <span>🔬 Исследование</span>
+                            <span>Исследование</span>
                         </label>
                     </div>
                 </div>
@@ -61,11 +62,11 @@
                 </label>
                 <label class="radio-btn">
                     <input type="radio" name="filter-type" value="Стройка">
-                    <span>🏗️ Стройка</span>
+                    <span>Стройка</span>
                 </label>
                 <label class="radio-btn">
                     <input type="radio" name="filter-type" value="Исследование">
-                    <span>🔬 Исследование</span>
+                    <span>Исследование</span>
                 </label>
             </div>
         </div>
@@ -73,18 +74,18 @@
         <!-- Очередь -->
         <div id="queue-container">
             <div id="queue-stroyka" class="queue-section">
-                <h2>🏗️ Очередь Стройки</h2>
+                <h2>Стройка</h2>
                 <div class="queue-list"></div>
             </div>
             
             <div id="queue-issledovanie" class="queue-section">
-                <h2>🔬 Очередь Исследований</h2>
+                <h2>Исследования</h2>
                 <div class="queue-list"></div>
             </div>
         </div>
 
         <section class="card history-section">
-            <h2>📜 Последние действия</h2>
+            <h2>Последние действия</h2>
             <div id="history-list" class="history-list">
                 <p class="empty-text">История пуста.</p>
             </div>
