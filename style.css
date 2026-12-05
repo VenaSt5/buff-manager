@@ -294,3 +294,58 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 .history-list p { padding: 4px 0; border-bottom: 1px dashed var(--border); color: #6b7280; }
 .history-list p:last-child { border-bottom: none; }
 .empty-text { color: var(--text-muted); font-style: italic; font-size: 0.8rem; }
+
+/* Стили для режима редактирования */
+.edit-input {
+    width: 100%;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    margin-bottom: 4px;
+    outline: none;
+}
+.edit-input:focus { border-color: var(--accent); }
+
+.edit-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.btn-save {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+.btn-save:hover { background: #059669; }
+
+.btn-cancel {
+    background: #e5e7eb;
+    color: #4b5563;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+.btn-cancel:hover { background: #d1d5db; }
+
+/* Увеличиваем область клика для иконок */
+.action-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    opacity: 0.6;
+    transition: 0.2s;
+    padding: 0 2px;
+}
+.action-btn:hover { opacity: 1; }

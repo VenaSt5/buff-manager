@@ -7,6 +7,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let playersList = [];
 let currentFilter = "Все";
+let editingRowId = null;
 
 async function init() {
     const dateInput = document.getElementById('add-date');
@@ -164,6 +165,25 @@ function createCard(row) {
     const div = document.createElement('div');
     div.className = 'player-card';
 
+    // Если карточка в режиме редактирования, рисуем другую верстку
+    if (editingRowId === row.id) {
+        div.innerHTML = `
+            <div class="edit-row">
+                <input type="text" id="edit-name-${row.id}" class="edit-input" value="${row.player_name}" placeholder="Ник">
+            </div>
+            <div class="edit-row">
+                <input type="date" id="edit-date-${row.id}" class="edit-input" value="${row.start_date}">
+                <input type="number" id="edit-days-${row.id}" class="edit-input" value="${row.total_days}" min="1">
+            </div>
+            <div class="edit-row" style="justify-content: flex-end; margin-top: 6px;">
+                <button class="btn-cancel" onclick="cancelEdit()">Отмена</button>
+                <button class="btn-save" onclick="saveEdit(${row.id})">Сохранить</button>
+            </div>
+        `;
+        return div;
+    }
+
+    // Обычный режим отображения
     const startDate = new Date(row.start_date);
     const today = new Date();
     today.setHours(0,0,0,0);
@@ -198,7 +218,10 @@ function createCard(row) {
                 <p>${row.start_date} | ${row.total_days} дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
-            <button class="del-btn" onclick="deleteRow(${row.id}, '${row.player_name.replace(/'/g, "\\'")}')">🗑️</button>
+            <div>
+                <button class="action-btn" onclick="startEdit(${row.id})" title="Редактировать">✏️</button>
+                <button class="action-btn" onclick="deleteRow(${row.id}, '${row.player_name.replace(/'/g, "\\'")}')" title="Удалить">🗑️</button>
+            </div>
         </div>
         
         <div class="progress-container">
@@ -291,6 +314,53 @@ async function clearSender(rowId) {
     await db.from('queue').update({ sender_5: null, sender_10: null, sender_15: null }).eq('id', rowId);
     await loadQueue();
 }
+
+// Включение режима редактирования
+window.startEdit = function(rowId) {
+    editingRowId = rowId;
+    loadQueue(); // Перерисовываем очередь, чтобы карточка сменила вид
+};
+
+// Отмена редактирования
+window.cancelEdit = function() {
+    editingRowId = null;
+    loadQueue();
+};
+
+// Сохранение изменений
+window.saveEdit = async function(rowId) {
+    const newName = document.getElementById(`edit-name-${rowId}`).value.trim();
+    const newDate = document.getElementById(`edit-date-${rowId}`).value;
+    const newDays = parseInt(document.getElementById(`edit-days-${rowId}`).value);
+
+    if (!newName || !newDate || !newDays) {
+        alert("Заполните все поля!");
+        return;
+    }
+
+    // Получаем старую информацию, чтобы записать в историю
+    const { data: oldRow } = await db.from('queue').select('player_name').eq('id', rowId).single();
+    const oldName = oldRow ? oldRow.player_name : "Неизвестно";
+
+    const { error } = await db.from('queue').update({
+        player_name: newName,
+        start_date: newDate,
+        total_days: newDays
+    }).eq('id', rowId);
+
+    if (error) {
+        alert("Ошибка при сохранении: " + error.message);
+    } else {
+        editingRowId = null; // Выключаем режим редактирования
+        
+        // Логируем изменение
+        let logMsg = `Изменен ${oldName}`;
+        if (oldName !== newName) logMsg += ` -> ${newName}`;
+        await logHistory(logMsg);
+        
+        await refreshUI();
+    }
+};
 
 async function deleteRow(rowId, playerName) {
     await db.from('queue').delete().eq('id', rowId);
