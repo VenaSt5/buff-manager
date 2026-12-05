@@ -120,8 +120,24 @@ async function loadQueue() {
     const { data, error } = await query;
     if (error) { console.error("Ошибка загрузки очереди:", error); return; }
 
-    const listStroyka = document.querySelector('#queue-stroyka .queue-list');
-    const listIssledovanie = document.querySelector('#queue-issledovanie .queue-list');
+    const sectionStroyka = document.getElementById('queue-stroyka');
+    const sectionIssledovanie = document.getElementById('queue-issledovanie');
+    
+    // Логика скрытия/показа колонок
+    if (currentFilter === "Стройка") {
+        sectionStroyka.style.display = 'block';
+        sectionIssledovanie.style.display = 'none';
+    } else if (currentFilter === "Исследование") {
+        sectionStroyka.style.display = 'none';
+        sectionIssledovanie.style.display = 'block';
+    } else {
+        // "Все" — показываем обе колонки
+        sectionStroyka.style.display = 'block';
+        sectionIssledovanie.style.display = 'block';
+    }
+
+    const listStroyka = sectionStroyka.querySelector('.queue-list');
+    const listIssledovanie = sectionIssledovanie.querySelector('.queue-list');
     
     listStroyka.innerHTML = '';
     listIssledovanie.innerHTML = '';
@@ -130,8 +146,6 @@ async function loadQueue() {
     let hasIssledovanie = false;
 
     data.forEach(row => {
-        if (currentFilter !== "Все" && row.type !== currentFilter) return;
-
         const card = createCard(row);
         if (row.type === "Стройка") {
             listStroyka.appendChild(card);
