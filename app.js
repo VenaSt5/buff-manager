@@ -118,7 +118,7 @@ async function loadQueue() {
     if (currentFilter === "Стройка") {
         sectionStroyka.style.display = 'block';
         sectionIssledovanie.style.display = 'none';
-    } else if (currentFilter === "Исследование") {
+    } else if (currentFilter === "Исследования") {
         sectionStroyka.style.display = 'none';
         sectionIssledovanie.style.display = 'block';
     } else {
@@ -358,8 +358,8 @@ window.copyQueue = async function(type) {
         return;
     }
 
-    // ИСПРАВЛЕНО: добавлен пропущенный знак вопроса
-    let text = `📌 Очередь: ${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
+    // ИСПРАВЛЕНО: Убрали эмодзи и слово "Очередь"
+    let text = `${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
         const startDate = new Date(row.start_date);
