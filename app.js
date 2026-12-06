@@ -362,15 +362,19 @@ window.copyQueue = async function(type) {
     let text = `${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
-        const startDate = new Date(row.start_date + 'T00:00:00'); // Дата старта в 00:00
-        const today = new Date();
+        // Берем только дату старта (без времени)
+        const startDate = new Date(row.start_date + 'T00:00:00');
         
-        // Считаем прошедшее время в миллисекундах
+        // Берем сегодняшнюю дату, но тоже обнуляем время до полуночи
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        // Считаем разницу в миллисекундах между датами
         let diffMs = today - startDate;
         if (diffMs < 0) diffMs = 0;
         
-        // Переводим прошедшее время в дни (с дробной частью)
-        let passedDays = diffMs / (1000 * 60 * 60 * 24);
+        // Переводим в целые прошедшие дни
+        let passedDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
         
         const b5 = row.buff_5 || 0;
         const b10 = row.buff_10 || 0;
@@ -380,19 +384,17 @@ window.copyQueue = async function(type) {
         let remDays = Math.max(0, row.total_days - passedDays);
         remDays = remDays * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
         
-        // --- ТОЧНЫЙ РАСЧЕТ ДНЕЙ И ЧАСОВ ---
-        const fullDays = Math.floor(remDays); // Целые дни
-        const remainingHoursDecimal = (remDays - fullDays) * 24; // Остаток в часах (например, 23.5)
-        const fullHours = Math.round(remainingHoursDecimal); // Округляем до целых часов
+        // Переводим в целые дни и часы
+        const fullDays = Math.floor(remDays);
+        const remainingHoursDecimal = (remDays - fullDays) * 24;
+        const fullHours = Math.round(remainingHoursDecimal);
         
-        // Если округление дало 24 часа, переносим их в дни
         let finalDays = fullDays;
         let finalHours = fullHours;
         if (finalHours === 24) {
             finalDays += 1;
             finalHours = 0;
         }
-        // ----------------------------------
 
         // Форматируем строку
         let timeStr = "";
@@ -401,7 +403,7 @@ window.copyQueue = async function(type) {
         
         text += `${index + 1}. ${row.player_name} — ${timeStr.trim()}\n`;
     });
-    
+
     try {
         await navigator.clipboard.writeText(text);
         showToast("Текст скопирован! Можно вставлять в чат.");
