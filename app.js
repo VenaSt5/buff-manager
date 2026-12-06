@@ -374,7 +374,6 @@ async function logHistory(event) {
 }
 
 async function loadHistory() {
-    // Берем последние 100 записей вместо 20
     const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(100);
     if (error) { console.error("Ошибка истории:", error); return; }
     
@@ -385,19 +384,30 @@ async function loadHistory() {
     }
     
     list.innerHTML = data.map(h => {
-        // Парсим время. Supabase отдает его в UTC (с суффиксом Z или +00:00)
-        const dateObj = new Date(h.created_at);
+        // 1. Парсим дату из базы. 
+        // ВАЖНО: Если Supabase отдает время без "Z" в конце, добавляем ее, чтобы JS понял, что это UTC.
+        let rawDate = h.created_at;
+        if (rawDate && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate += 'Z';
+        }
+        const dateObj = new Date(rawDate);
         
-        // Форматируем дату (ДД.ММ.ГГГГ) и время (ЧЧ:ММ:СС) в локальном часовом поясе
-        const dateString = dateObj.toLocaleDateString('ru-RU', {
-            day: '2-digit', month: '2-digit', year: 'numeric'
-        });
-        const timeString = dateObj.toLocaleTimeString('ru-RU', { 
-            hour: '2-digit', minute: '2-digit', second: '2-digit' 
-        });
+        // 2. Форматируем под московское время (Europe/Moscow)
+        const optionsDate = { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' };
+        const optionsTime = { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', second: '2-digit' };
         
-        // Если событие произошло сегодня, дату можно не писать (опционально)
-        // Но для полной истории лучше писать всегда
+        // Если браузер вдруг не поддерживает Europe/Moscow, сделаем ручной сдвиг на +3 часа
+        let dateString, timeString;
+        try {
+            dateString = dateObj.toLocaleDateString('ru-RU', optionsDate);
+            timeString = dateObj.toLocaleTimeString('ru-RU', optionsTime);
+        } catch (e) {
+            // Ручной сдвиг для Москвы (UTC+3)
+            const mskDate = new Date(dateObj.getTime() + (3 * 60 * 60 * 1000));
+            dateString = mskDate.toLocaleDateString('ru-RU');
+            timeString = mskDate.toLocaleTimeString('ru-RU', { hour12: false });
+        }
+        
         return `<p><span style="color:#9ca3af; font-size:0.75rem;">[${dateString} ${timeString}]</span> ${h.event}</p>`;
     }).join('');
 }
