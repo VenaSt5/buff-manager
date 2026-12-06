@@ -202,7 +202,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 }
 
 /* 2. Ускорено (Явно розовый, убрали белый) */
-.status-Ускорен { 
+.status-Ускорено { 
     background: linear-gradient(to right, #fbcfe8, #f472b6) !important; 
     color: #500724 !important; 
 }
