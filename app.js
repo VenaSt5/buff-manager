@@ -13,9 +13,9 @@ async function init() {
     // Устанавливаем сегодняшнюю дату по умолчанию для ручного режима
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
-        dateInput.value = new Date().toISOString().split('T')[0];
+        const todayStr = new Date().toISOString().split('T')[0]; // <--- Создаем переменную
         dateInput.value = todayStr;
-        dateInput.max = todayStr; // <--- ВОТ ЭТА СТРОКА ЗАПРЕЩАЕТ БУДУЩИЕ ДАТЫ
+        dateInput.max = todayStr;
     }
     // Убедимся, что поле ручного времени скрыто при старте
     toggleTimeInput();
