@@ -213,13 +213,13 @@ function createCard(row) {
     rem = Math.round(rem * 100) / 100;
 
     let statusText = "В работе";
-    let statusClass = "status-Вработе";
+    let statusClass = "status-В работе";
     if (rem < 10.99) {
         statusText = "Закончено";
         statusClass = "status-Закончено";
     } else if (b5 > 0 || b10 > 0 || b15 > 0) {
-        statusText = "Ускорен";
-        statusClass = "status-Ускорен";
+        statusText = "Ускорено";
+        statusClass = "status-Ускорено";
     }
 
     const progressVal = Math.max(0, Math.min(100, (rem / row.total_days) * 100));
