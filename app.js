@@ -362,35 +362,46 @@ window.copyQueue = async function(type) {
     let text = `${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
-        const startDate = new Date(row.start_date);
+        const startDate = new Date(row.start_date + 'T00:00:00'); // Дата старта в 00:00
         const today = new Date();
         
+        // Считаем прошедшее время в миллисекундах
         let diffMs = today - startDate;
         if (diffMs < 0) diffMs = 0;
         
+        // Переводим прошедшее время в дни (с дробной частью)
         let passedDays = diffMs / (1000 * 60 * 60 * 24);
         
         const b5 = row.buff_5 || 0;
         const b10 = row.buff_10 || 0;
         const b15 = row.buff_15 || 0;
         
+        // Считаем оставшееся время в днях (с бафами)
         let remDays = Math.max(0, row.total_days - passedDays);
         remDays = remDays * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
         
-        const fullDays = Math.floor(remDays);
-        const fullHours = Math.round((remDays - fullDays) * 24);
+        // --- ТОЧНЫЙ РАСЧЕТ ДНЕЙ И ЧАСОВ ---
+        const fullDays = Math.floor(remDays); // Целые дни
+        const remainingHoursDecimal = (remDays - fullDays) * 24; // Остаток в часах (например, 23.5)
+        const fullHours = Math.round(remainingHoursDecimal); // Округляем до целых часов
         
-        let timeStr = "";
-        if (fullDays > 0) timeStr += `${fullDays}дн. `;
-        if (fullHours > 0 || fullDays === 0) timeStr += `${fullHours}ч.`;
-        
-        let statusEmoji = "";
-        if (remDays < 10.99) statusEmoji = "🟢 ";
-        else if (b5 > 0 || b10 > 0 || b15 > 0) statusEmoji = "⚡ ";
-        
-        text += `${index + 1}. ${statusEmoji}${row.player_name} — ${timeStr.trim()}\n`;
-    });
+        // Если округление дало 24 часа, переносим их в дни
+        let finalDays = fullDays;
+        let finalHours = fullHours;
+        if (finalHours === 24) {
+            finalDays += 1;
+            finalHours = 0;
+        }
+        // ----------------------------------
 
+        // Форматируем строку
+        let timeStr = "";
+        if (finalDays > 0) timeStr += `${finalDays}дн. `;
+        if (finalHours > 0 || finalDays === 0) timeStr += `${finalHours}ч.`;
+        
+        text += `${index + 1}. ${row.player_name} — ${timeStr.trim()}\n`;
+    });
+    
     try {
         await navigator.clipboard.writeText(text);
         showToast("Текст скопирован! Можно вставлять в чат.");
