@@ -78,6 +78,7 @@ async function addQueueItem(e) {
     e.preventDefault();
     const type = document.querySelector('input[name="add-type"]:checked').value;
     const date = document.getElementById('add-date').value;
+    const time = document.getElementById('add-time').value; // Читаем время
     const days = parseInt(document.getElementById('add-days').value);
     
     const playerName = document.getElementById('selected-player-value').value;
@@ -91,6 +92,7 @@ async function addQueueItem(e) {
         player_name: playerName,
         type: type,
         start_date: date,
+        start_time: time, // Сохраняем время в базу
         total_days: days
     }]);
 
@@ -99,6 +101,7 @@ async function addQueueItem(e) {
     } else {
         document.getElementById('add-form').reset();
         document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('add-time').value = "00:00";
         document.getElementById('player-search').value = "";
         document.getElementById('selected-player-value').value = "";
         
@@ -161,6 +164,7 @@ function createCard(row) {
             </div>
             <div class="edit-row">
                 <input type="date" id="edit-date-${row.id}" class="edit-input" value="${row.start_date}">
+                <input type="time" id="edit-time-${row.id}" class="edit-input" value="${row.start_time || '00:00'}">
                 <input type="number" id="edit-days-${row.id}" class="edit-input" value="${row.total_days}" min="1">
             </div>
             <div class="edit-row" style="justify-content: flex-end; margin-top: 6px;">
@@ -171,10 +175,15 @@ function createCard(row) {
         return div;
     }
 
-    const startDate = new Date(row.start_date);
+    // Новый расчет:
+    const startDateTimeStr = `${row.start_date}T${row.start_time || '00:00:00'}`;
+    const startDate = new Date(startDateTimeStr);
     const today = new Date();
-    today.setHours(0,0,0,0);
-    let passedDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+    
+    let diffMs = today - startDate;
+    if (diffMs < 0) diffMs = 0;
+    
+    let passedDays = diffMs / (1000 * 60 * 60 * 24);
     if (passedDays < 0) passedDays = 0;
 
     const b5 = row.buff_5 || 0;
@@ -315,6 +324,7 @@ window.cancelEdit = function() {
 window.saveEdit = async function(rowId) {
     const newName = document.getElementById(`edit-name-${rowId}`).value.trim();
     const newDate = document.getElementById(`edit-date-${rowId}`).value;
+    const newTime = document.getElementById(`edit-time-${rowId}`).value; // Читаем время
     const newDays = parseInt(document.getElementById(`edit-days-${rowId}`).value);
 
     if (!newName || !newDate || !newDays) {
@@ -328,6 +338,7 @@ window.saveEdit = async function(rowId) {
     const { error } = await db.from('queue').update({
         player_name: newName,
         start_date: newDate,
+        start_time: newTime,
         total_days: newDays
     }).eq('id', rowId);
 
@@ -362,41 +373,29 @@ window.copyQueue = async function(type) {
     let text = `${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
-        // Берем только дату старта (без времени)
-        const startDate = new Date(row.start_date + 'T00:00:00');
-        
-        // Берем сегодняшнюю дату, но тоже обнуляем время до полуночи
+        const startDateTimeStr = `${row.start_date}T${row.start_time || '00:00:00'}`;
+        const startDate = new Date(startDateTimeStr);
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
         
-        // Считаем разницу в миллисекундах между датами
         let diffMs = today - startDate;
         if (diffMs < 0) diffMs = 0;
         
-        // Переводим в целые прошедшие дни
-        let passedDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        let passedDays = diffMs / (1000 * 60 * 60 * 24);
         
         const b5 = row.buff_5 || 0;
         const b10 = row.buff_10 || 0;
         const b15 = row.buff_15 || 0;
         
-        // Считаем оставшееся время в днях (с бафами)
         let remDays = Math.max(0, row.total_days - passedDays);
         remDays = remDays * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
         
-        // Переводим в целые дни и часы
         const fullDays = Math.floor(remDays);
-        const remainingHoursDecimal = (remDays - fullDays) * 24;
-        const fullHours = Math.round(remainingHoursDecimal);
+        const remainingHours = Math.round((remDays - fullDays) * 24);
         
         let finalDays = fullDays;
-        let finalHours = fullHours;
-        if (finalHours === 24) {
-            finalDays += 1;
-            finalHours = 0;
-        }
-
-        // Форматируем строку
+        let finalHours = remainingHours;
+        if (finalHours === 24) { finalDays += 1; finalHours = 0; }
+        
         let timeStr = "";
         if (finalDays > 0) timeStr += `${finalDays}дн. `;
         if (finalHours > 0 || finalDays === 0) timeStr += `${finalHours}ч.`;
@@ -482,3 +481,11 @@ async function loadHistory() {
 }
 
 init();
+
+// Автоматическое обновление интерфейса каждые 30 секунд
+setInterval(() => {
+    // Проверяем, не открыт ли кто-то в режиме редактирования, чтобы не сбить ввод
+    if (editingRowId === null) {
+        loadQueue();
+    }
+}, 30000); 
