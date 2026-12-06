@@ -48,8 +48,14 @@ async function init() {
     }
     
     document.addEventListener('click', (e) => {
+        // Закрываем главный список
         if (e.target !== searchInput && !dropdown.contains(e.target)) {
             dropdown.classList.remove('active');
+        }
+        
+        // Закрываем списки в карточках
+        if (!e.target.classList.contains('sender-input') && !e.target.closest('.sender-dropdown')) {
+            document.querySelectorAll('.sender-dropdown').forEach(el => el.classList.remove('active'));
         }
     });
 
@@ -186,7 +192,7 @@ async function loadQueue() {
     initDragAndDrop();
 }
 
-function createCard(row, num) { // <--- ИСПРАВЛЕНО: добавили num
+function createCard(row, num) {
     const div = document.createElement('div');
     div.className = 'player-card';
     div.setAttribute('draggable', 'true');
@@ -264,13 +270,13 @@ function createCard(row, num) { // <--- ИСПРАВЛЕНО: добавили n
             ${createBuffGroup('10', b10, row.id)}
             ${createBuffGroup('15', b15, row.id)}
             
-            <div class="sender-group">
-                <select class="who-select" onchange="updateSender(${row.id}, this.value, ${b5}, ${b10}, ${b15})">
-                    <option value="">Кто скинул</option>
-                    ${playersList.map(p => `<option value="${p}" ${currentWho === p ? 'selected' : ''}>${p}</option>`).join('')}
-                </select>
-                <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
+            <div class="sender-wrapper">
+                <input type="text" class="sender-input" id="sender-search-${row.id}" value="${currentWho}" placeholder="Кто скинул" autocomplete="off" 
+                    onfocus="openSenderDropdown(${row.id}, ${b5}, ${b10}, ${b15})" 
+                    oninput="filterSenderDropdown(this.value, ${row.id})">
+                <div id="sender-dropdown-${row.id}" class="sender-dropdown dropdown-list"></div>
             </div>
+            <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
         </div>
     `;
     return div;
@@ -523,6 +529,65 @@ async function loadHistory() {
         return `<p><span style="color:#9ca3af; font-size:0.75rem;">[${dateString} ${timeString}]</span> ${h.event}</p>`;
     }).join('');
 }
+
+// --- ЛОГИКА ВЫПАДАЮЩЕГО СПИСКА "КТО СКИНУЛ" ---
+
+window.openSenderDropdown = function(rowId, b5, b10, b15) {
+    // Закрываем все другие открытые списки
+    document.querySelectorAll('.sender-dropdown').forEach(el => el.classList.remove('active'));
+    
+    const dropdown = document.getElementById(`sender-dropdown-${rowId}`);
+    const input = document.getElementById(`sender-search-${rowId}`);
+    
+    // Если в поле уже введено имя, сбрасываем его при фокусе для удобства поиска
+    if (input.value) {
+        input.value = "";
+    }
+    
+    renderSenderList(playersList, rowId, b5, b10, b15);
+};
+
+window.filterSenderDropdown = function(val, rowId) {
+    const dropdown = document.getElementById(`sender-dropdown-${rowId}`);
+    if (!dropdown) return;
+    
+    // Достаем b5, b10, b15 из атрибутов onfocus (немного костыльно, но работает)
+    const onfocusStr = document.getElementById(`sender-search-${rowId}`).getAttribute('onfocus');
+    const match = onfocusStr.match(/openSenderDropdown\((\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)/);
+    
+    let b5 = 0, b10 = 0, b15 = 0;
+    if (match) {
+        b5 = match[2]; b10 = match[3]; b15 = match[4];
+    }
+
+    const lowerVal = val.toLowerCase();
+    const filtered = playersList.filter(p => p.toLowerCase().includes(lowerVal));
+    renderSenderList(filtered, rowId, b5, b10, b15);
+};
+
+function renderSenderList(list, rowId, b5, b10, b15) {
+    const dropdown = document.getElementById(`sender-dropdown-${rowId}`);
+    
+    // Добавляем пункт для очистки
+    let html = `<div class="dropdown-item" onclick="selectSender(${rowId}, '', ${b5}, ${b10}, ${b15})" style="color:#ef4444;">-- Очистить --</div>`;
+    
+    if (list.length === 0) {
+        html += '<div class="dropdown-item" style="color:#999; cursor:default;">Ничего не найдено</div>';
+    } else {
+        html += list.map(p => `<div class="dropdown-item" onclick="selectSender(${rowId}, '${p.replace(/'/g, "\\'")}', ${b5}, ${b10}, ${b15})">${p}</div>`).join('');
+    }
+    
+    dropdown.innerHTML = html;
+    dropdown.classList.add('active');
+}
+
+window.selectSender = function(rowId, name, b5, b10, b15) {
+    document.getElementById(`sender-search-${rowId}`).value = name;
+    document.getElementById(`sender-dropdown-${rowId}`).classList.remove('active');
+    
+    // Вызываем вашу старую функцию обновления
+    updateSender(rowId, name, b5, b10, b15);
+};
 
 // --- ЛОГИКА DRAG & DROP ---
 function initDragAndDrop() {
