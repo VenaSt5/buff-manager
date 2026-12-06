@@ -110,22 +110,29 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     justify-content: space-between;
     align-items: center;
     background: var(--card-bg);
-    padding: 10px 15px;
+    padding: 8px 12px; /* Уменьшили отступы */
     border-radius: 8px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     margin-bottom: 15px;
     border: 1px solid var(--color-5); 
     border-left: 4px solid var(--color-5); 
-    flex-wrap: wrap; /* Для мобильных экранов */
-    gap: 15px;
+    flex-wrap: nowrap; /* ЗАПРЕЩАЕМ ПЕРЕНОС НА КОМПЬЮТЕРЕ */
+    gap: 10px;
 }
 
 .filter-group-left {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 0.9rem;
+    gap: 8px;
+    font-size: 0.85rem; /* Чуть уменьшили шрифт */
     color: var(--color-4);
+    white-space: nowrap; /* Чтобы "Показать:" не переносилось */
+}
+
+/* Уменьшаем кнопки фильтра, чтобы они не занимали много места */
+.filter-group-left .radio-btn span {
+    padding: 4px 10px;
+    font-size: 0.8rem;
 }
 
 .copy-group-right {
@@ -133,13 +140,12 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     gap: 8px;
 }
 
-/* Стили для кнопок копирования внутри панели */
 .copy-group-right .copy-btn {
     background: var(--color-1); 
     color: var(--color-5); 
     border: 1px solid var(--color-2);
-    padding: 6px 12px;
-    border-radius: 8px;
+    padding: 5px 10px; /* Уменьшили кнопки */
+    border-radius: 6px;
     cursor: pointer;
     font-size: 0.8rem;
     font-weight: bold;
@@ -151,11 +157,12 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     background: var(--color-2); 
 }
 
-/* Адаптивность для телефонов */
-@media (max-width: 768px) {
+/* Адаптивность ТОЛЬКО для телефонов (когда экран узкий) */
+@media (max-width: 850px) {
     .control-bar {
         flex-direction: column;
         align-items: stretch;
+        flex-wrap: wrap;
     }
     .copy-group-right {
         justify-content: space-between;
