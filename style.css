@@ -3,15 +3,14 @@
     --color-1: #fce7f3; /* 1. Очень нежно-розовый */
     --color-2: #fbcfe8; /* 2. Нежно-розовый */
     --color-3: #d1d5db; /* 3. Светло-серый */
-    --color-4: #94a3b8; /* 4. Голубо-серый */
+    --color-4: #64748b; /* 4. Голубо-серый (сделали чуть темнее для читаемости) */
     --color-5: #4b5563; /* 5. Темно-серый */
     
-    --bg: var(--color-3); /* Фон сайта - Светло-серый */
+    --bg: var(--color-3); /* Фон сайта */
     --card-bg: #ffffff; 
     --text: var(--color-5); 
     --text-muted: var(--color-4); 
-    --accent: #ec4899; /* Яркий розовый для акцентов */
-    --accent-hover: #db2777; 
+    --accent: #ec4899; 
     --danger: #ef4444; 
     --success: #10b981;
     --border: #e5e7eb; 
@@ -37,14 +36,14 @@ header { text-align: center; margin-bottom: 15px; }
 h1 { font-size: 1.5rem; margin-bottom: 3px; color: #831843; }
 h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--color-2); padding-bottom: 5px; color: var(--color-5); }
 
-/* Форма добавления (Белая) */
+/* Форма добавления */
 .card {
-    background: var(--card-bg); /* Белый фон */
+    background: var(--card-bg); 
     padding: 15px;
     border-radius: 10px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     margin-bottom: 15px;
-    border-top: 4px solid var(--color-2); /* Нежно-розовый акцент сверху */
+    border-top: 4px solid var(--color-2); 
 }
 
 #add-form {
@@ -55,7 +54,8 @@ h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--colo
 @media (max-width: 600px) { #add-form { grid-template-columns: 1fr; } }
 
 .input-group { display: flex; flex-direction: column; gap: 3px; position: relative; }
-.input-group label { font-size: 0.8rem; color: var(--color-5); font-weight: 600; }
+/* Серый текст для лейблов в форме */
+.input-group label { font-size: 0.85rem; color: var(--color-4); font-weight: 600; }
 
 input[type="text"], input[type="date"], input[type="number"], input[type="time"] {
     padding: 8px;
@@ -70,7 +70,7 @@ input[type="text"], input[type="date"], input[type="number"], input[type="time"]
 }
 input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); }
 
-/* Радио-кнопки (Сейчас/Вручную, Стройка/Исследование) */
+/* Радио-кнопки */
 .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .radio-btn input[type="radio"] { display: none; }
 .radio-btn span {
@@ -82,18 +82,17 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     cursor: pointer;
     font-size: 0.85rem;
     transition: 0.2s;
-    color: var(--text-muted);
+    color: var(--color-4); /* Серый текст для неактивных */
 }
 .radio-btn input[type="radio"]:checked + span {
-    background: var(--color-2); /* Нежно-розовый при выборе */
+    background: var(--color-2); 
     color: #831843;
     border-color: var(--color-2);
 }
 
-/* Кнопка "Добавить" */
 .primary-btn {
     grid-column: span 2;
-    background: var(--color-1); /* Нежно-розовый */
+    background: var(--color-1); 
     color: #831843;
     border: 1px solid var(--color-2);
     padding: 10px;
@@ -119,6 +118,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     flex-wrap: wrap;
     font-size: 0.9rem;
     border-left: 4px solid var(--color-4); 
+    color: var(--color-4); /* Серый текст для "Показать" */
 }
 
 .custom-select-wrapper { position: relative; }
@@ -142,10 +142,10 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     cursor: pointer;
     border-bottom: 1px solid #f3f4f6;
     font-size: 0.9rem;
+    color: var(--text);
 }
 .dropdown-item:hover { background: var(--color-1); color: var(--accent); }
 
-/* Кнопки копирования */
 .copy-bar { display: flex; gap: 10px; margin-bottom: 15px; }
 .copy-btn {
     background: var(--color-1); 
@@ -183,33 +183,34 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 
 .player-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3px; }
 .player-info-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.player-info-group h3 { font-size: 0.95rem; color: var(--color-5); margin: 0; }
+/* Серый текст для имен союзников (темно-серый, чтобы читалось) */
+.player-info-group h3 { font-size: 0.95rem; color: var(--color-5); margin: 0; font-weight: 700; }
 .player-info-group p { font-size: 0.7rem; color: var(--color-4); margin: 0; }
 
-/* --- СТАТУСЫ С ГРАДИЕНТОМ --- */
+/* --- СТАТУСЫ С ГРАДИЕНТОМ (добавлен !important для сброса кэша) --- */
 .status-badge { 
-    padding: 2px 6px; 
-    border-radius: 4px; 
-    font-size: 0.65rem; 
-    font-weight: bold; 
-    border: 1px solid rgba(0,0,0,0.05);
+    padding: 2px 6px !important; 
+    border-radius: 4px !important; 
+    font-size: 0.65rem !important; 
+    font-weight: bold !important; 
+    border: 1px solid rgba(0,0,0,0.05) !important;
 }
-.status-В работе { 
-    background: linear-gradient(to right, #fce7f3, #fbcfe8); 
-    color: #831843; 
+.status-Вработе { 
+    background: linear-gradient(to right, #fce7f3, #fbcfe8) !important; 
+    color: #831843 !important; 
 }
-.status-Ускорено { 
-    background: linear-gradient(to right, #e0e7ff, #c7d2fe); 
-    color: #4338ca; 
+.status-Ускорен { 
+    background: linear-gradient(to right, #e0e7ff, #c7d2fe) !important; 
+    color: #4338ca !important; 
 }
 .status-Закончено { 
-    background: linear-gradient(to right, #d1fae5, #a7f3d0); 
-    color: #047857; 
+    background: linear-gradient(to right, #d1fae5, #a7f3d0) !important; 
+    color: #047857 !important; 
 }
-/* --------------------------- */
+/* -------------------------------------- */
 
-.action-btn { background: transparent; border: none; cursor: pointer; font-size: 0.9rem; opacity: 0.6; transition: 0.2s; padding: 0 2px; }
-.action-btn:hover { opacity: 1; }
+.action-btn { background: transparent; border: none; cursor: pointer; font-size: 0.9rem; opacity: 0.6; transition: 0.2s; padding: 0 2px; color: var(--color-4); }
+.action-btn:hover { opacity: 1; color: var(--color-5); }
 
 .progress-container { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .progress-text { font-size: 0.75rem; font-weight: bold; white-space: nowrap; color: var(--color-5); }
@@ -224,7 +225,7 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 .buff-btn-group .minus { background: #fef2f2; color: var(--danger); border-left: 1px solid var(--color-3); flex-grow: 0; padding: 0 6px; }
 
 .sender-group { display: flex; gap: 2px; height: 24px; flex-grow: 1; min-width: 120px; }
-.who-select { flex-grow: 1; padding: 0 4px; font-size: 0.75rem; border: 1px solid var(--color-3); border-radius: 4px; height: 100%; background: #fff; color: var(--color-5); outline: none; }
+.who-select { flex-grow: 1; padding: 0 4px; font-size: 0.75rem; border: 1px solid var(--color-3); border-radius: 4px; height: 100%; background: #fff; color: var(--color-4); outline: none; }
 .clear-btn { background: #fef2f2; color: var(--danger); border: 1px solid #fca5a5; border-radius: 4px; padding: 0 6px; cursor: pointer; font-size: 0.75rem; height: 100%; display: flex; align-items: center; justify-content: center; }
 .clear-btn:hover { background: #fee2e2; }
 

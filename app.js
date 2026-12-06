@@ -213,7 +213,7 @@ function createCard(row) {
     rem = Math.round(rem * 100) / 100;
 
     let statusText = "В работе";
-    let statusClass = "status-В работе";
+    let statusClass = "status-Вработе";
     if (rem < 10.99) {
         statusText = "Закончено";
         statusClass = "status-Закончено";
