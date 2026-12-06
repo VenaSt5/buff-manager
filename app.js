@@ -305,8 +305,23 @@ async function applyBuff(rowId, percent, delta) {
         }
     }
 
-    const action = delta > 0 ? "скинул" : "отменил";
-    const logMsg = currentWho ? `${currentWho} ${action} ${percent}% на ${row.player_name}` : `${row.player_name} ${action} ${percent}%`;
+    let logMsg = "";
+    if (currentWho) {
+        if (delta > 0) {
+            // Если кто-то скинул баф получателю
+            logMsg = `${row.player_name} получил ${percent}% от ${currentWho}`;
+        } else {
+            // Если отменили баф
+            logMsg = `${row.player_name} потерял ${percent}% от ${currentWho}`;
+        }
+    } else {
+        if (delta > 0) {
+            // Если без указания, кто скинул 
+            logMsg = `${row.player_name} получил ${percent}%`;
+        } else {
+            logMsg = `${row.player_name} потерял ${percent}%`;
+        }
+    }
     
     await logHistory(logMsg);
     await refreshUI();

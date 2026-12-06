@@ -246,18 +246,39 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 /* История (Темно-серый текст и обводка) */
 details.history-section { 
     background: var(--card-bg); 
-    border-radius: 8px; 
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+    border-radius: 0 8px 8px 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08); 
     margin-top: 20px; 
     max-width: 600px; 
     padding: 10px 15px; 
-    border: 2px solid #1f2937;
-    border-left: 4px solid var(--color-5);
+    border: none;
+    border-left: 4px solid #080d13;
 }
 
-details.history-section summary { cursor: pointer; font-size: 0.95rem; font-weight: bold; color: #1f2937; outline: none; user-select: none; }
+details.history-section summary { 
+    cursor: pointer; 
+    font-size: 0.95rem; 
+    font-weight: bold; 
+    color: var(--color-5); 
+    outline: none; 
+    user-select: none; 
+}
+
 details.history-section summary:hover { color: var(--color-4); }
-.history-list { max-height: 400px; overflow-y: auto; font-size: 0.85rem; margin-top: 10px; border-top: 1px dashed var(--color-3); padding-top: 10px; }
-.history-list p { padding: 6px 0; border-bottom: 1px dashed var(--color-3); color: var(--color-5); margin: 0; }
+.history-list { 
+    max-height: 400px; 
+    overflow-y: auto; 
+    font-size: 0.85rem; 
+    margin-top: 10px; 
+    /* Убрали border-top и padding-top, чтобы данные начинались сразу */
+}
+
+.history-list p { 
+    padding: 4px 0; /* Немного уменьшили отступы между строками */
+    border: none; /* Убрали нижнее подчеркивание (-----) */
+    color: var(--color-5); 
+    margin: 0; 
+}
+
 .history-list p:last-child { border-bottom: none; }
 .empty-text { color: var(--color-4); font-style: italic; }
