@@ -288,12 +288,45 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 }
 .clear-btn:hover { background: #fee2e2; }
 
-/* История */
-.history-section { margin-top: 20px; }
-.history-list { max-height: 200px; overflow-y: auto; font-size: 0.8rem; }
-.history-list p { padding: 4px 0; border-bottom: 1px dashed var(--border); color: #6b7280; }
+/* Стили для сворачивающейся истории */
+details.history-section {
+    background: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(236, 72, 153, 0.05);
+    margin-top: 20px;
+    padding: 10px 15px;
+}
+
+details.history-section summary {
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #831843;
+    outline: none;
+    user-select: none;
+}
+
+details.history-section summary:hover {
+    color: var(--accent);
+}
+
+.history-list {
+    max-height: 400px; /* Увеличили высоту, чтобы влезло больше */
+    overflow-y: auto;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+}
+
+.history-list p {
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    color: #6b7280;
+    margin: 0;
+}
 .history-list p:last-child { border-bottom: none; }
-.empty-text { color: var(--text-muted); font-style: italic; font-size: 0.8rem; }
+.empty-text { color: var(--text-muted); font-style: italic; }
 
 /* Стили для режима редактирования */
 .edit-input {

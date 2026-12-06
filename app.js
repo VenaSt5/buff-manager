@@ -374,7 +374,8 @@ async function logHistory(event) {
 }
 
 async function loadHistory() {
-    const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(20);
+    // Берем последние 100 записей вместо 20
+    const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(100);
     if (error) { console.error("Ошибка истории:", error); return; }
     
     const list = document.getElementById('history-list');
@@ -384,11 +385,20 @@ async function loadHistory() {
     }
     
     list.innerHTML = data.map(h => {
+        // Парсим время. Supabase отдает его в UTC (с суффиксом Z или +00:00)
         const dateObj = new Date(h.created_at);
+        
+        // Форматируем дату (ДД.ММ.ГГГГ) и время (ЧЧ:ММ:СС) в локальном часовом поясе
+        const dateString = dateObj.toLocaleDateString('ru-RU', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+        });
         const timeString = dateObj.toLocaleTimeString('ru-RU', { 
             hour: '2-digit', minute: '2-digit', second: '2-digit' 
         });
-        return `<p>[${timeString}] ${h.event}</p>`;
+        
+        // Если событие произошло сегодня, дату можно не писать (опционально)
+        // Но для полной истории лучше писать всегда
+        return `<p><span style="color:#9ca3af; font-size:0.75rem;">[${dateString} ${timeString}]</span> ${h.event}</p>`;
     }).join('');
 }
 
