@@ -10,10 +10,13 @@ let currentFilter = "Все";
 let editingRowId = null;
 
 async function init() {
+    // Устанавливаем сегодняшнюю дату по умолчанию для ручного режима
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
         dateInput.value = new Date().toISOString().split('T')[0];
     }
+    // Убедимся, что поле ручного времени скрыто при старте
+    toggleTimeInput();
 
     await refreshUI();
     
@@ -77,22 +80,37 @@ async function loadPlayers() {
 async function addQueueItem(e) {
     e.preventDefault();
     const type = document.querySelector('input[name="add-type"]:checked').value;
-    const date = document.getElementById('add-date').value;
-    const time = document.getElementById('add-time').value; // Читаем время
     const days = parseInt(document.getElementById('add-days').value);
-    
     const playerName = document.getElementById('selected-player-value').value;
+    const timeMode = document.querySelector('input[name="time-mode"]:checked').value;
 
     if (!playerName) {
         alert("Пожалуйста, выберите игрока из выпадающего списка!");
         return;
     }
 
+    let start_date, start_time;
+
+    if (timeMode === 'now') {
+        // Берем текущее время
+        const now = new Date();
+        start_date = now.toISOString().split('T')[0]; // YYYY-MM-DD
+        start_time = now.toTimeString().split(' ')[0]; // HH:MM:SS
+    } else {
+        // Берем введенные значения
+        start_date = document.getElementById('add-date').value;
+        start_time = document.getElementById('add-time').value;
+        if (!start_date || !start_time) {
+            alert("Укажите дату и время старта!");
+            return;
+        }
+    }
+
     const { error } = await db.from('queue').insert([{
         player_name: playerName,
         type: type,
-        start_date: date,
-        start_time: time, // Сохраняем время в базу
+        start_date: start_date,
+        start_time: start_time,
         total_days: days
     }]);
 
@@ -100,8 +118,9 @@ async function addQueueItem(e) {
         alert("Ошибка добавления: " + error.message);
     } else {
         document.getElementById('add-form').reset();
-        document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
-        document.getElementById('add-time').value = "00:00";
+        // Сбрасываем переключатель на "Сейчас"
+        document.querySelector('input[name="time-mode"][value="now"]').checked = true;
+        toggleTimeInput();
         document.getElementById('player-search').value = "";
         document.getElementById('selected-player-value').value = "";
         
@@ -109,7 +128,6 @@ async function addQueueItem(e) {
         await refreshUI();
     }
 }
-
 async function loadQueue() {
     let query = db.from('queue').select('*').order('id');
     const { data, error } = await query;
