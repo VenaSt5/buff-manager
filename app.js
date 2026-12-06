@@ -17,23 +17,19 @@ async function init() {
 
     await refreshUI();
     
-    // Обработка формы
     document.getElementById('add-form').addEventListener('submit', addQueueItem);
     
-    // Поиск по игрокам (автодополнение)
     const searchInput = document.getElementById('player-search');
     const dropdown = document.getElementById('player-dropdown');
     const hiddenInput = document.getElementById('selected-player-value');
     
-    // При клике на поле показываем весь список
     searchInput.addEventListener('focus', () => {
         renderDropdown(playersList);
     });
 
-    // При вводе текста фильтруем
     searchInput.addEventListener('input', (e) => {
         const val = e.target.value.toLowerCase();
-        hiddenInput.value = ""; // Сбрасываем скрытое значение при редактировании
+        hiddenInput.value = "";
         
         const filtered = playersList.filter(p => p.toLowerCase().includes(val));
         renderDropdown(filtered);
@@ -48,15 +44,12 @@ async function init() {
         dropdown.classList.add('active');
     }
     
-    // Скрываем список при клике вне его
     document.addEventListener('click', (e) => {
-        // Закрываем, только если кликнули НЕ по полю ввода и НЕ по выпадающему списку
         if (e.target !== searchInput && !dropdown.contains(e.target)) {
             dropdown.classList.remove('active');
         }
     });
 
-    // Фильтр
     document.querySelectorAll('input[name="filter-type"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
             currentFilter = e.target.value;
@@ -65,7 +58,6 @@ async function init() {
     });
 }
 
-// Глобальная функция выбора игрока
 window.selectPlayer = function(name) {
     document.getElementById('player-search').value = name;
     document.getElementById('selected-player-value').value = name;
@@ -88,7 +80,6 @@ async function addQueueItem(e) {
     const date = document.getElementById('add-date').value;
     const days = parseInt(document.getElementById('add-days').value);
     
-    // Берем ник из скрытого поля, которое заполняется при выборе
     const playerName = document.getElementById('selected-player-value').value;
 
     if (!playerName) {
@@ -124,7 +115,6 @@ async function loadQueue() {
     const sectionStroyka = document.getElementById('queue-stroyka');
     const sectionIssledovanie = document.getElementById('queue-issledovanie');
     
-    // Логика скрытия/показа колонок
     if (currentFilter === "Стройка") {
         sectionStroyka.style.display = 'block';
         sectionIssledovanie.style.display = 'none';
@@ -132,7 +122,6 @@ async function loadQueue() {
         sectionStroyka.style.display = 'none';
         sectionIssledovanie.style.display = 'block';
     } else {
-        // "Все" — показываем обе колонки
         sectionStroyka.style.display = 'block';
         sectionIssledovanie.style.display = 'block';
     }
@@ -165,7 +154,6 @@ function createCard(row) {
     const div = document.createElement('div');
     div.className = 'player-card';
 
-    // Если карточка в режиме редактирования, рисуем другую верстку
     if (editingRowId === row.id) {
         div.innerHTML = `
             <div class="edit-row">
@@ -183,7 +171,6 @@ function createCard(row) {
         return div;
     }
 
-    // Обычный режим отображения
     const startDate = new Date(row.start_date);
     const today = new Date();
     today.setHours(0,0,0,0);
@@ -315,19 +302,16 @@ async function clearSender(rowId) {
     await loadQueue();
 }
 
-// Включение режима редактирования
 window.startEdit = function(rowId) {
     editingRowId = rowId;
-    loadQueue(); // Перерисовываем очередь, чтобы карточка сменила вид
+    loadQueue();
 };
 
-// Отмена редактирования
 window.cancelEdit = function() {
     editingRowId = null;
     loadQueue();
 };
 
-// Сохранение изменений
 window.saveEdit = async function(rowId) {
     const newName = document.getElementById(`edit-name-${rowId}`).value.trim();
     const newDate = document.getElementById(`edit-date-${rowId}`).value;
@@ -338,7 +322,6 @@ window.saveEdit = async function(rowId) {
         return;
     }
 
-    // Получаем старую информацию, чтобы записать в историю
     const { data: oldRow } = await db.from('queue').select('player_name').eq('id', rowId).single();
     const oldName = oldRow ? oldRow.player_name : "Неизвестно";
 
@@ -351,9 +334,8 @@ window.saveEdit = async function(rowId) {
     if (error) {
         alert("Ошибка при сохранении: " + error.message);
     } else {
-        editingRowId = null; // Выключаем режим редактирования
+        editingRowId = null;
         
-        // Логируем изменение
         let logMsg = `Изменен ${oldName}`;
         if (oldName !== newName) logMsg += ` -> ${newName}`;
         await logHistory(logMsg);
@@ -362,9 +344,7 @@ window.saveEdit = async function(rowId) {
     }
 };
 
-// Функция копирования списка в буфер обмена
 window.copyQueue = async function(type) {
-    // Берем данные прямо из базы, чтобы список был максимально актуальным
     let query = db.from('queue').select('*').eq('type', type).order('id');
     const { data, error } = await query;
     
@@ -378,57 +358,47 @@ window.copyQueue = async function(type) {
         return;
     }
 
-    let text = `${type === 'Стройка' 'Стройка' : 'Исследования'}\n\n`;
+    // ИСПРАВЛЕНО: добавлен пропущенный знак вопроса
+    let text = `📌 Очередь: ${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
-        // Используем ту же логику расчета, что и в карточке, но с точностью до часов
-        const startDate = new Date(row.start_date); // Дата старта (00:00)
-        const today = new Date(); // Текущее время со всеми часами
+        const startDate = new Date(row.start_date);
+        const today = new Date();
         
-        // Считаем разницу в миллисекундах
         let diffMs = today - startDate;
         if (diffMs < 0) diffMs = 0;
         
-        // Переводим в дни и часы (1 день = 24 часа)
         let passedDays = diffMs / (1000 * 60 * 60 * 24);
         
         const b5 = row.buff_5 || 0;
         const b10 = row.buff_10 || 0;
         const b15 = row.buff_15 || 0;
         
-        // Применяем бафы к оставшемуся времени
         let remDays = Math.max(0, row.total_days - passedDays);
         remDays = remDays * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
         
-        // Переводим в целые дни и часы
         const fullDays = Math.floor(remDays);
         const fullHours = Math.round((remDays - fullDays) * 24);
         
-        // Форматируем строку
         let timeStr = "";
         if (fullDays > 0) timeStr += `${fullDays}дн. `;
         if (fullHours > 0 || fullDays === 0) timeStr += `${fullHours}ч.`;
         
-        // Добавляем статус, если он важен
         let statusEmoji = "";
-        if (remDays < 10.99) statusEmoji = "🟢 "; // Готово
-        else if (b5 > 0 || b10 > 0 || b15 > 0) statusEmoji = "⚡ "; // Ускорен
+        if (remDays < 10.99) statusEmoji = "🟢 ";
+        else if (b5 > 0 || b10 > 0 || b15 > 0) statusEmoji = "⚡ ";
         
         text += `${index + 1}. ${statusEmoji}${row.player_name} — ${timeStr.trim()}\n`;
     });
 
-    // Копируем в буфер
     try {
         await navigator.clipboard.writeText(text);
-        // Показываем красивое уведомление
         showToast("Текст скопирован! Можно вставлять в чат.");
     } catch (err) {
-        // Если браузер не поддерживает API буфера обмена (например, старый)
         prompt("Браузер не смог скопировать автоматически. Скопируйте вручную:", text);
     }
 };
 
-// Простое всплывающее уведомление (вместо alert)
 function showToast(message) {
     const toast = document.createElement('div');
     toast.textContent = message;
@@ -442,65 +412,4 @@ function showToast(message) {
     toast.style.borderRadius = '8px';
     toast.style.zIndex = '1000';
     toast.style.fontSize = '0.9rem';
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.3s';
-    document.body.appendChild(toast);
-    
-    setTimeout(() => toast.style.opacity = '1', 10);
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => document.body.removeChild(toast), 300);
-    }, 2500);
-}
-
-async function deleteRow(rowId, playerName) {
-    await db.from('queue').delete().eq('id', rowId);
-    await logHistory(`Удален ${playerName}`);
-    await refreshUI();
-}
-
-async function logHistory(event) {
-    const { error } = await db.from('history').insert([{ event: event }]);
-    if (error) console.error("Ошибка записи в историю:", error);
-}
-
-async function loadHistory() {
-    const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(100);
-    if (error) { console.error("Ошибка истории:", error); return; }
-    
-    const list = document.getElementById('history-list');
-    if (!data || data.length === 0) {
-        list.innerHTML = '<p class="empty-text">История пуста.</p>';
-        return;
-    }
-    
-    list.innerHTML = data.map(h => {
-        // 1. Парсим дату из базы. 
-        // ВАЖНО: Если Supabase отдает время без "Z" в конце, добавляем ее, чтобы JS понял, что это UTC.
-        let rawDate = h.created_at;
-        if (rawDate && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
-            rawDate += 'Z';
-        }
-        const dateObj = new Date(rawDate);
-        
-        // 2. Форматируем под московское время (Europe/Moscow)
-        const optionsDate = { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' };
-        const optionsTime = { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-        
-        // Если браузер вдруг не поддерживает Europe/Moscow, сделаем ручной сдвиг на +3 часа
-        let dateString, timeString;
-        try {
-            dateString = dateObj.toLocaleDateString('ru-RU', optionsDate);
-            timeString = dateObj.toLocaleTimeString('ru-RU', optionsTime);
-        } catch (e) {
-            // Ручной сдвиг для Москвы (UTC+3)
-            const mskDate = new Date(dateObj.getTime() + (3 * 60 * 60 * 1000));
-            dateString = mskDate.toLocaleDateString('ru-RU');
-            timeString = mskDate.toLocaleTimeString('ru-RU', { hour12: false });
-        }
-        
-        return `<p><span style="color:#9ca3af; font-size:0.75rem;">[${dateString} ${timeString}]</span> ${h.event}</p>`;
-    }).join('');
-}
-
-init();
+    toast.style

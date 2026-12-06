@@ -17,10 +17,8 @@
             <form id="add-form">
                 <div class="input-group custom-select-wrapper">
                     <label>Игрок</label>
-                    <!-- Поле поиска и выпадающий список -->
                     <input type="text" id="player-search" placeholder="Выберите или введите имя..." autocomplete="off" required>
                     <div id="player-dropdown" class="dropdown-list"></div>
-                    <!-- Скрытое поле для хранения итогового выбора -->
                     <input type="hidden" id="selected-player-value">
                 </div>
                 
@@ -63,8 +61,8 @@
                     <span>Стройка</span>
                 </label>
                 <label class="radio-btn">
-                    <input type="radio" name="filter-type" value="Исследования">
-                    <span>Исследования</span>
+                    <input type="radio" name="filter-type" value="Исследование">
+                    <span>Исследование</span>
                 </label>
             </div>
         </div>
@@ -95,6 +93,7 @@
                 <p class="empty-text">История пуста.</p>
             </div>
         </details>
+    </div>
 
     <script src="app.js"></script>
 </body>
