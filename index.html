@@ -4,17 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Менеджер Бафов</title>
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Управление Бафами</h1>
+            <h1>🐾 Управление Бафами 🐾</h1>
         </header>
 
         <section class="card add-section">
-            <form id="add-form">
+            <form id="add-form" onsubmit="return false;">
                 <div class="input-group custom-select-wrapper">
                     <label>Игрок</label>
                     <input type="text" id="player-search" placeholder="Выберите или введите имя..." autocomplete="off" required>
@@ -37,7 +38,7 @@
                 </div>
 
                 <div class="input-group">
-                    <label>Время старта</label>
+                    <label>Дата</label>
                     <div style="display: flex; gap: 5px; align-items: center; margin-bottom: 5px;">
                         <label class="radio-btn" style="font-size: 0.8rem;">
                             <input type="radio" name="time-mode" value="now" checked onchange="toggleTimeInput()">
@@ -95,11 +96,13 @@
         <div id="queue-container">
             <div id="queue-stroyka" class="queue-section">
                 <h2>Стройка</h2>
+                <div class="divider">- 🌸 - 🌸 - 🌸 -</div>
                 <div class="queue-list"></div>
             </div>
             
             <div id="queue-issledovanie" class="queue-section">
                 <h2>Исследования</h2>
+                <div class="divider">- 🌸 - 🌸 - 🌸 -</div>
                 <div class="queue-list"></div>
             </div>
         </div>

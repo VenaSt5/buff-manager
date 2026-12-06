@@ -31,7 +31,13 @@ body {
 .container { max-width: 1000px; margin: 0 auto; }
 
 header { text-align: center; margin-bottom: 15px; }
-h1 { font-size: 1.5rem; margin-bottom: 3px; color: #831843; }
+h1 { 
+    font-size: 1.8rem; /* Сделали чуть крупнее */
+    margin-bottom: 3px; 
+    color: var(--color-5);
+    font-family: 'Comic Sans MS', 'Segoe UI', cursive; /* Милый шрифт, если установлен, иначе обычный */
+    letter-spacing: 1px;
+}
 
 /* ЗАГОЛОВКИ КОЛОНОК (Стройка/Исследования) - Темно-серые */
 h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--color-5); padding-bottom: 5px; color: var(--color-5); }
@@ -43,7 +49,8 @@ h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--colo
     border-radius: 10px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     margin-bottom: 15px;
-    border-top: 4px solid var(--color-2); 
+    border: 1px solid var(--border); /* Тонкая общая рамка */
+    border-left: 4px solid var(--color-2); /* Жирная розовая полоска слева */ 
 }
 
 #add-form {
@@ -367,7 +374,7 @@ details.history-section summary:hover { color: var(--color-4); }
 .sender-wrapper {
     flex-grow: 1;
     position: relative;
-    min-width: 100px;
+    min-width: 80px;
 }
 
 .sender-input {
@@ -403,4 +410,21 @@ details.history-section summary:hover { color: var(--color-4); }
 .sender-dropdown .dropdown-item {
     padding: 4px 8px;
     font-size: 0.75rem;
+}
+
+/* --- ДЕКОРАТИВНЫЙ РАЗДЕЛИТЕЛЬ --- */
+.divider {
+    text-align: center;
+    color: var(--color-4); /* Голубо-серый цвет для тире */
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    margin-top: -5px; /* Приближаем к заголовку */
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+/* Немного поправим отступы заголовков колонок, чтобы разделитель смотрелся гармонично */
+.queue-section h2 {
+    margin-bottom: 5px; /* Уменьшили отступ снизу у заголовка */
+    border-bottom: none; /* Убрали старую линию под заголовком */
 }
