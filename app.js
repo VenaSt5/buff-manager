@@ -9,100 +9,13 @@ let playersList = [];
 let currentFilter = "Все";
 let editingRowId = null;
 
-// Логика перетаскивания (Drag & Drop)
-function initDragAndDrop() {
-    const cards = document.querySelectorAll('.player-card');
-    let draggedCard = null;
-
-    cards.forEach(card => {
-        // Начинаем перетаскивание
-        card.addEventListener('dragstart', (e) => {
-            draggedCard = card;
-            card.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-        });
-
-        // Завершаем перетаскивание
-        card.addEventListener('dragend', () => {
-            card.classList.remove('dragging');
-            document.querySelectorAll('.player-card').forEach(c => c.classList.remove('drag-over'));
-            draggedCard = null;
-        });
-
-        // Когда карточка находится над другой
-        card.addEventListener('dragover', (e) => {
-            e.preventDefault(); // Отменяем стандартное поведение
-            e.dataTransfer.dropEffect = 'move';
-            
-            if (card !== draggedCard) {
-                card.classList.add('drag-over');
-            }
-        });
-
-        card.addEventListener('dragleave', () => {
-            card.classList.remove('drag-over');
-        });
-
-        // Бросаем карточку
-        card.addEventListener('drop', async (e) => {
-            e.preventDefault();
-            card.classList.remove('drag-over');
-
-            // Проверяем, что это карточки из одного списка (Стройка или Исследование)
-            const draggedType = draggedCard.querySelector('select').getAttribute('onchange').match(/'(.*?)'/)[1]; 
-            // (Упрощенная проверка: просто сравним, что они в одном родительском контейнере)
-            if (draggedCard.parentNode === card.parentNode) {
-                // Меняем местами в DOM
-                const allCards = Array.from(draggedCard.parentNode.children);
-                const draggedIndex = allCards.indexOf(draggedCard);
-                const targetIndex = allCards.indexOf(card);
-
-                if (draggedIndex < targetIndex) {
-                    card.parentNode.insertBefore(draggedCard, card.nextSibling);
-                } else {
-                    card.parentNode.insertBefore(draggedCard, card);
-                }
-
-                // Сохраняем новый порядок в БД
-                await saveNewOrder(draggedCard.parentNode);
-            }
-        });
-    });
-}
-
-// Сохранение нового порядка в базу
-async function saveNewOrder(container) {
-    const cards = container.querySelectorAll('.player-card');
-    const updates = [];
-
-    cards.forEach((card, index) => {
-        // Достаем ID строки из кнопки редактирования (там хранится row.id)
-        const editBtn = card.querySelector('.action-btn');
-        const match = editBtn.getAttribute('onclick').match(/startEdit\((\d+)\)/);
-        if (match) {
-            const id = parseInt(match[1]);
-            updates.push({ id: id, sort_order: index + 1 });
-        }
-    });
-
-    // Обновляем базу данных
-    for (let update of updates) {
-        await db.from('queue').update({ sort_order: update.sort_order }).eq('id', update.id);
-    }
-    
-    // Перерисовываем очередь, чтобы обновить номера (1, 2, 3...)
-    await loadQueue();
-}
-
 async function init() {
-    // Устанавливаем сегодняшнюю дату по умолчанию для ручного режима
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
-        const todayStr = new Date().toISOString().split('T')[0]; // <--- Создаем переменную
+        const todayStr = new Date().toISOString().split('T')[0];
         dateInput.value = todayStr;
         dateInput.max = todayStr;
     }
-    // Убедимся, что поле ручного времени скрыто при старте
     toggleTimeInput();
 
     await refreshUI();
@@ -179,12 +92,10 @@ async function addQueueItem(e) {
     let start_date, start_time;
 
     if (timeMode === 'now') {
-        // Берем текущее время
         const now = new Date();
-        start_date = now.toISOString().split('T')[0]; // YYYY-MM-DD
-        start_time = now.toTimeString().split(' ')[0]; // HH:MM:SS
+        start_date = now.toISOString().split('T')[0];
+        start_time = now.toTimeString().split(' ')[0];
     } else {
-        // Берем введенные значения
         start_date = document.getElementById('add-date').value;
         start_time = document.getElementById('add-time').value;
         if (!start_date || !start_time) {
@@ -193,7 +104,6 @@ async function addQueueItem(e) {
         }
     }
 
-    // Получаем максимальный sort_order для этого типа (Стройка или Исследование)
     const { data: maxOrderData } = await db.from('queue').select('sort_order').eq('type', type).order('sort_order', { ascending: false }).limit(1);
     const nextOrder = maxOrderData && maxOrderData.length > 0 ? maxOrderData[0].sort_order + 1 : 1;
 
@@ -203,14 +113,13 @@ async function addQueueItem(e) {
         start_date: start_date,
         start_time: start_time,
         total_days: days,
-        sort_order: nextOrder // Передаем новый порядок
+        sort_order: nextOrder
     }]);
 
     if (error) {
         alert("Ошибка добавления: " + error.message);
     } else {
         document.getElementById('add-form').reset();
-        // Сбрасываем переключатель на "Сейчас"
         document.querySelector('input[name="time-mode"][value="now"]').checked = true;
         toggleTimeInput();
         document.getElementById('player-search').value = "";
@@ -220,6 +129,7 @@ async function addQueueItem(e) {
         await refreshUI();
     }
 }
+
 async function loadQueue() {
     let query = db.from('queue').select('*').order('sort_order', { ascending: true });
     const { data, error } = await query;
@@ -247,7 +157,6 @@ async function loadQueue() {
 
     let hasStroyka = false;
     let hasIssledovanie = false;
-
     let stroykaCount = 0;
     let issledovanieCount = 0;
 
@@ -261,7 +170,7 @@ async function loadQueue() {
             num = issledovanieCount;
         }
         
-        const card = createCard(row, num);
+        const card = createCard(row, num); // <--- ИСПРАВЛЕНО: передаем num
         if (row.type === "Стройка") {
             listStroyka.appendChild(card);
             hasStroyka = true;
@@ -274,11 +183,10 @@ async function loadQueue() {
     if (!hasStroyka) listStroyka.innerHTML = '<p class="empty-text">Нет активных строек.</p>';
     if (!hasIssledovanie) listIssledovanie.innerHTML = '<p class="empty-text">Нет активных исследований.</p>';
     
-    // Включаем перетаскивание
     initDragAndDrop();
 }
 
-function createCard(row) {
+function createCard(row, num) { // <--- ИСПРАВЛЕНО: добавили num
     const div = document.createElement('div');
     div.className = 'player-card';
     div.setAttribute('draggable', 'true');
@@ -302,7 +210,6 @@ function createCard(row) {
         return div;
     }
 
-    // Новый расчет:
     const startDateTimeStr = `${row.start_date}T${row.start_time || '00:00:00'}`;
     const startDate = new Date(startDateTimeStr);
     const today = new Date();
@@ -337,7 +244,7 @@ function createCard(row) {
     div.innerHTML = `
         <div class="player-header">
             <div class="player-info-group">
-                                <h3><span class="queue-number">${num}</span> ${row.player_name}</h3>
+                <h3><span class="queue-number">${num}</span> ${row.player_name}</h3>
                 <p>${row.start_date} | ${row.total_days} дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
@@ -417,15 +324,12 @@ async function applyBuff(rowId, percent, delta) {
     let logMsg = "";
     if (currentWho) {
         if (delta > 0) {
-            // Если кто-то скинул баф получателю
             logMsg = `${row.player_name} получил ${percent}% от ${currentWho}`;
         } else {
-            // Если отменили баф
             logMsg = `${row.player_name} потерял ${percent}% от ${currentWho}`;
         }
     } else {
         if (delta > 0) {
-            // Если без указания, кто скинул 
             logMsg = `${row.player_name} получил ${percent}%`;
         } else {
             logMsg = `${row.player_name} потерял ${percent}%`;
@@ -466,7 +370,7 @@ window.cancelEdit = function() {
 window.saveEdit = async function(rowId) {
     const newName = document.getElementById(`edit-name-${rowId}`).value.trim();
     const newDate = document.getElementById(`edit-date-${rowId}`).value;
-    const newTime = document.getElementById(`edit-time-${rowId}`).value; // Читаем время
+    const newTime = document.getElementById(`edit-time-${rowId}`).value;
     const newDays = parseInt(document.getElementById(`edit-days-${rowId}`).value);
 
     if (!newName || !newDate || !newDays) {
@@ -488,17 +392,16 @@ window.saveEdit = async function(rowId) {
         alert("Ошибка при сохранении: " + error.message);
     } else {
         editingRowId = null;
-        
         let logMsg = `Изменен ${oldName}`;
         if (oldName !== newName) logMsg += ` -> ${newName}`;
         await logHistory(logMsg);
-        
         await refreshUI();
     }
 };
 
 window.copyQueue = async function(type) {
-    let query = db.from('queue').select('*').eq('type', type).order('id');
+    // ИСПРАВЛЕНО: сортируем по sort_order, чтобы список совпадал с экраном
+    let query = db.from('queue').select('*').eq('type', type).order('sort_order', { ascending: true });
     const { data, error } = await query;
     
     if (error) {
@@ -511,7 +414,6 @@ window.copyQueue = async function(type) {
         return;
     }
 
-    // ИСПРАВЛЕНО: Убрали эмодзи и слово "Очередь"
     let text = `${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
     
     data.forEach((row, index) => {
@@ -622,12 +524,83 @@ async function loadHistory() {
     }).join('');
 }
 
+// --- ЛОГИКА DRAG & DROP ---
+function initDragAndDrop() {
+    const cards = document.querySelectorAll('.player-card');
+    let draggedCard = null;
+
+    cards.forEach(card => {
+        card.addEventListener('dragstart', (e) => {
+            draggedCard = card;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            document.querySelectorAll('.player-card').forEach(c => c.classList.remove('drag-over'));
+            draggedCard = null;
+        });
+
+        card.addEventListener('dragover', (e) => {
+            e.preventDefault(); 
+            e.dataTransfer.dropEffect = 'move';
+            if (card !== draggedCard) {
+                card.classList.add('drag-over');
+            }
+        });
+
+        card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+        });
+
+        card.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+
+            if (draggedCard && draggedCard.parentNode === card.parentNode) {
+                const allCards = Array.from(draggedCard.parentNode.children);
+                const draggedIndex = allCards.indexOf(draggedCard);
+                const targetIndex = allCards.indexOf(card);
+
+                if (draggedIndex < targetIndex) {
+                    card.parentNode.insertBefore(draggedCard, card.nextSibling);
+                } else {
+                    card.parentNode.insertBefore(draggedCard, card);
+                }
+
+                await saveNewOrder(draggedCard.parentNode);
+            }
+        });
+    });
+}
+
+async function saveNewOrder(container) {
+    const cards = container.querySelectorAll('.player-card');
+    const updates = [];
+
+    cards.forEach((card, index) => {
+        const editBtn = card.querySelector('.action-btn');
+        if (editBtn) {
+            const match = editBtn.getAttribute('onclick').match(/startEdit\((\d+)\)/);
+            if (match) {
+                const id = parseInt(match[1]);
+                updates.push({ id: id, sort_order: index + 1 });
+            }
+        }
+    });
+
+    for (let update of updates) {
+        await db.from('queue').update({ sort_order: update.sort_order }).eq('id', update.id);
+    }
+    
+    await loadQueue();
+}
+
 init();
 
-// Автоматическое обновление интерфейса каждые 30 секунд
 setInterval(() => {
-    // Проверяем, не открыт ли кто-то в режиме редактирования, чтобы не сбить ввод
     if (editingRowId === null) {
         loadQueue();
     }
-}, 30000); 
+}, 30000);
