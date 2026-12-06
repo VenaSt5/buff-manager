@@ -367,7 +367,7 @@ details.history-section summary:hover { color: var(--color-4); }
 .sender-wrapper {
     flex-grow: 1;
     position: relative;
-    min-width: 140px;
+    min-width: 100px;
 }
 
 .sender-input {

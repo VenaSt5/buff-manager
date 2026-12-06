@@ -569,7 +569,7 @@ function renderSenderList(list, rowId, b5, b10, b15) {
     const dropdown = document.getElementById(`sender-dropdown-${rowId}`);
     
     // Добавляем пункт для очистки
-    let html = `<div class="dropdown-item" onclick="selectSender(${rowId}, '', ${b5}, ${b10}, ${b15})" style="color:#ef4444;">-- Очистить --</div>`;
+    let html = "";
     
     if (list.length === 0) {
         html += '<div class="dropdown-item" style="color:#999; cursor:default;">Ничего не найдено</div>';
