@@ -362,6 +362,97 @@ window.saveEdit = async function(rowId) {
     }
 };
 
+// Функция копирования списка в буфер обмена
+window.copyQueue = async function(type) {
+    // Берем данные прямо из базы, чтобы список был максимально актуальным
+    let query = db.from('queue').select('*').eq('type', type).order('id');
+    const { data, error } = await query;
+    
+    if (error) {
+        alert("Ошибка при получении списка: " + error.message);
+        return;
+    }
+
+    if (data.length === 0) {
+        alert(`Список "${type}" пуст!`);
+        return;
+    }
+
+    let text = `📌 Очередь: ${type === 'Стройка' ? 'Стройка' : 'Исследования'}\n\n`;
+    
+    data.forEach((row, index) => {
+        // Используем ту же логику расчета, что и в карточке, но с точностью до часов
+        const startDate = new Date(row.start_date); // Дата старта (00:00)
+        const today = new Date(); // Текущее время со всеми часами
+        
+        // Считаем разницу в миллисекундах
+        let diffMs = today - startDate;
+        if (diffMs < 0) diffMs = 0;
+        
+        // Переводим в дни и часы (1 день = 24 часа)
+        let passedDays = diffMs / (1000 * 60 * 60 * 24);
+        
+        const b5 = row.buff_5 || 0;
+        const b10 = row.buff_10 || 0;
+        const b15 = row.buff_15 || 0;
+        
+        // Применяем бафы к оставшемуся времени
+        let remDays = Math.max(0, row.total_days - passedDays);
+        remDays = remDays * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
+        
+        // Переводим в целые дни и часы
+        const fullDays = Math.floor(remDays);
+        const fullHours = Math.round((remDays - fullDays) * 24);
+        
+        // Форматируем строку
+        let timeStr = "";
+        if (fullDays > 0) timeStr += `${fullDays}дн. `;
+        if (fullHours > 0 || fullDays === 0) timeStr += `${fullHours}ч.`;
+        
+        // Добавляем статус, если он важен
+        let statusEmoji = "";
+        if (remDays < 10.99) statusEmoji = "🟢 "; // Готово
+        else if (b5 > 0 || b10 > 0 || b15 > 0) statusEmoji = "⚡ "; // Ускорен
+        
+        text += `${index + 1}. ${statusEmoji}${row.player_name} — ${timeStr.trim()}\n`;
+    });
+
+    // Копируем в буфер
+    try {
+        await navigator.clipboard.writeText(text);
+        // Показываем красивое уведомление
+        showToast("Текст скопирован! Можно вставлять в чат.");
+    } catch (err) {
+        // Если браузер не поддерживает API буфера обмена (например, старый)
+        prompt("Браузер не смог скопировать автоматически. Скопируйте вручную:", text);
+    }
+};
+
+// Простое всплывающее уведомление (вместо alert)
+function showToast(message) {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.background = '#333';
+    toast.style.color = '#fff';
+    toast.style.padding = '10px 20px';
+    toast.style.borderRadius = '8px';
+    toast.style.zIndex = '1000';
+    toast.style.fontSize = '0.9rem';
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.style.opacity = '1', 10);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => document.body.removeChild(toast), 300);
+    }, 2500);
+}
+
 async function deleteRow(rowId, playerName) {
     await db.from('queue').delete().eq('id', rowId);
     await logHistory(`Удален ${playerName}`);

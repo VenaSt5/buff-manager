@@ -382,3 +382,30 @@ details.history-section summary:hover {
     padding: 0 2px;
 }
 .action-btn:hover { opacity: 1; }
+
+/* Кнопки копирования */
+.copy-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.copy-btn {
+    background: #fff;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: bold;
+    transition: 0.2s;
+    flex: 1;
+}
+
+.copy-btn:hover {
+    background: var(--accent);
+    color: white;
+}
+
+
