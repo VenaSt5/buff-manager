@@ -37,17 +37,30 @@
                 </div>
 
                 <div class="input-group">
-                    <label>Дата старта</label>
-                    <input type="date" id="add-date" required>
-                </div>
-                <div class="input-group">
                     <label>Время старта</label>
-                    <input type="time" id="add-time" value="00:00" required>
-                </div>                
+                    <div style="display: flex; gap: 5px; align-items: center; margin-bottom: 5px;">
+                        <label class="radio-btn" style="font-size: 0.8rem;">
+                            <input type="radio" name="time-mode" value="now" checked onchange="toggleTimeInput()">
+                            <span>Сейчас</span>
+                        </label>
+                        <label class="radio-btn" style="font-size: 0.8rem;">
+                            <input type="radio" name="time-mode" value="manual" onchange="toggleTimeInput()">
+                            <span>Вручную</span>
+                        </label>
+                    </div>
+                    <div id="manual-time-block" style="display: none; gap: 5px;">
+                        <input type="date" id="add-date" style="flex:1;">
+                        <input type="time" id="add-time" style="flex:1;" value="00:00">
+                    </div>
+                </div>
+
+                <!-- ВОТ ЭТОГО ПОЛЯ НЕ ХВАТАЛО -->
                 <div class="input-group">
                     <label>Количество дней</label>
                     <input type="number" id="add-days" placeholder="Введите количество дней..." required>
                 </div>
+                <!-- ---------------------------------- -->
+
                 <button type="submit" class="primary-btn">Добавить</button>
             </form>
         </section>
@@ -99,6 +112,13 @@
         </details>
     </div>
 
+    <script>
+        function toggleTimeInput() {
+            const mode = document.querySelector('input[name="time-mode"]:checked').value;
+            const block = document.getElementById('manual-time-block');
+            block.style.display = mode === 'manual' ? 'flex' : 'none';
+        }
+    </script>
     <script src="app.js"></script>
 </body>
 </html>
