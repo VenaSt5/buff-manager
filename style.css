@@ -32,7 +32,7 @@ body {
 
 header { text-align: center; margin-bottom: 15px; }
 h1 { 
-    font-size: 1.8rem; /* Сделали чуть крупнее */
+    font-size: 1.3rem; /* Сделали чуть крупнее */
     margin-bottom: 3px; 
     color: var(--color-5);
     letter-spacing: 1px;
@@ -249,7 +249,20 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 
 .sender-group { display: flex; gap: 2px; height: 24px; flex-grow: 1; min-width: 120px; }
 .who-select { flex-grow: 1; padding: 0 4px; font-size: 0.75rem; border: 1px solid var(--color-3); border-radius: 4px; height: 100%; background: #fff; color: var(--color-5); outline: none; }
-.clear-btn { background: #fef2f2; color: #ef4444; border: 1px solid #fca5a5; border-radius: 4px; padding: 0 6px; cursor: pointer; font-size: 0.75rem; height: 100%; display: flex; align-items: center; justify-content: center; }
+.clear-btn { 
+    background: #fef2f2; 
+    color: #ef4444; 
+    border: 1px solid #fca5a5; 
+    border-radius: 4px; 
+    padding: 0 8px; 
+    cursor: pointer; 
+    font-size: 0.75rem; 
+    height: 24px; 
+    flex-shrink: 0; /* ЗАПРЕЩАЕМ сжиматься на телефоне */
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+}
 .clear-btn:hover { background: #fee2e2; }
 
 .edit-input { width: 100%; padding: 4px 8px; font-size: 0.85rem; border: 1px solid var(--color-3); border-radius: 4px; background: #fff; margin-bottom: 4px; outline: none; }
@@ -373,7 +386,9 @@ details.history-section summary:hover { color: var(--color-4); }
 .sender-wrapper {
     flex-grow: 1;
     position: relative;
-    min-width: 80px;
+    min-width: 140px; /* Задаем минимальную ширину для всей группы */
+    display: flex;    /* Выстраиваем поле и крестик в ряд */
+    gap: 4px;         /* Расстояние между ними */
 }
 
 .sender-input {
@@ -387,6 +402,7 @@ details.history-section summary:hover { color: var(--color-4); }
     color: var(--color-5);
     outline: none;
     cursor: text;
+    flex-grow: 1; /* Поле занимает всё свободное место */
 }
 
 .sender-dropdown {

@@ -274,10 +274,9 @@ function createCard(row, num) {
                 <input type="text" class="sender-input" id="sender-search-${row.id}" value="${currentWho}" placeholder="Кто скинул" autocomplete="off" 
                     onfocus="openSenderDropdown(${row.id}, ${b5}, ${b10}, ${b15})" 
                     oninput="filterSenderDropdown(this.value, ${row.id})">
+                <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
                 <div id="sender-dropdown-${row.id}" class="sender-dropdown dropdown-list"></div>
             </div>
-            <button class="clear-btn" onclick="clearSender(${row.id})">X</button>
-        </div>
     `;
     return div;
 }
