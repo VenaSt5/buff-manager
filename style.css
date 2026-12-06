@@ -293,3 +293,31 @@ details.history-section summary:hover { color: var(--color-4); }
 
 .history-list p:last-child { border-bottom: none; }
 .empty-text { color: var(--color-4); font-style: italic; }
+
+/* Нумерация в очереди */
+.queue-number {
+    background: var(--color-3);
+    color: var(--color-5);
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-right: 5px;
+}
+
+/* Эффекты при перетаскивании (Drag & Drop) */
+.player-card {
+    cursor: grab; /* Курсор-лапка, показывающая, что можно тащить */
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+.player-card:active {
+    cursor: grabbing;
+}
+.player-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.98);
+}
+.player-card.drag-over {
+    border-top: 3px solid var(--accent); /* Подсветка места, куда упадет карточка */
+}
+

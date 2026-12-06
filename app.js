@@ -9,6 +9,91 @@ let playersList = [];
 let currentFilter = "Все";
 let editingRowId = null;
 
+// Логика перетаскивания (Drag & Drop)
+function initDragAndDrop() {
+    const cards = document.querySelectorAll('.player-card');
+    let draggedCard = null;
+
+    cards.forEach(card => {
+        // Начинаем перетаскивание
+        card.addEventListener('dragstart', (e) => {
+            draggedCard = card;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        // Завершаем перетаскивание
+        card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            document.querySelectorAll('.player-card').forEach(c => c.classList.remove('drag-over'));
+            draggedCard = null;
+        });
+
+        // Когда карточка находится над другой
+        card.addEventListener('dragover', (e) => {
+            e.preventDefault(); // Отменяем стандартное поведение
+            e.dataTransfer.dropEffect = 'move';
+            
+            if (card !== draggedCard) {
+                card.classList.add('drag-over');
+            }
+        });
+
+        card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+        });
+
+        // Бросаем карточку
+        card.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+
+            // Проверяем, что это карточки из одного списка (Стройка или Исследование)
+            const draggedType = draggedCard.querySelector('select').getAttribute('onchange').match(/'(.*?)'/)[1]; 
+            // (Упрощенная проверка: просто сравним, что они в одном родительском контейнере)
+            if (draggedCard.parentNode === card.parentNode) {
+                // Меняем местами в DOM
+                const allCards = Array.from(draggedCard.parentNode.children);
+                const draggedIndex = allCards.indexOf(draggedCard);
+                const targetIndex = allCards.indexOf(card);
+
+                if (draggedIndex < targetIndex) {
+                    card.parentNode.insertBefore(draggedCard, card.nextSibling);
+                } else {
+                    card.parentNode.insertBefore(draggedCard, card);
+                }
+
+                // Сохраняем новый порядок в БД
+                await saveNewOrder(draggedCard.parentNode);
+            }
+        });
+    });
+}
+
+// Сохранение нового порядка в базу
+async function saveNewOrder(container) {
+    const cards = container.querySelectorAll('.player-card');
+    const updates = [];
+
+    cards.forEach((card, index) => {
+        // Достаем ID строки из кнопки редактирования (там хранится row.id)
+        const editBtn = card.querySelector('.action-btn');
+        const match = editBtn.getAttribute('onclick').match(/startEdit\((\d+)\)/);
+        if (match) {
+            const id = parseInt(match[1]);
+            updates.push({ id: id, sort_order: index + 1 });
+        }
+    });
+
+    // Обновляем базу данных
+    for (let update of updates) {
+        await db.from('queue').update({ sort_order: update.sort_order }).eq('id', update.id);
+    }
+    
+    // Перерисовываем очередь, чтобы обновить номера (1, 2, 3...)
+    await loadQueue();
+}
+
 async function init() {
     // Устанавливаем сегодняшнюю дату по умолчанию для ручного режима
     const dateInput = document.getElementById('add-date');
@@ -108,12 +193,17 @@ async function addQueueItem(e) {
         }
     }
 
+    // Получаем максимальный sort_order для этого типа (Стройка или Исследование)
+    const { data: maxOrderData } = await db.from('queue').select('sort_order').eq('type', type).order('sort_order', { ascending: false }).limit(1);
+    const nextOrder = maxOrderData && maxOrderData.length > 0 ? maxOrderData[0].sort_order + 1 : 1;
+
     const { error } = await db.from('queue').insert([{
         player_name: playerName,
         type: type,
         start_date: start_date,
         start_time: start_time,
-        total_days: days
+        total_days: days,
+        sort_order: nextOrder // Передаем новый порядок
     }]);
 
     if (error) {
@@ -131,7 +221,7 @@ async function addQueueItem(e) {
     }
 }
 async function loadQueue() {
-    let query = db.from('queue').select('*').order('id');
+    let query = db.from('queue').select('*').order('sort_order', { ascending: true });
     const { data, error } = await query;
     if (error) { console.error("Ошибка загрузки очереди:", error); return; }
 
@@ -158,8 +248,20 @@ async function loadQueue() {
     let hasStroyka = false;
     let hasIssledovanie = false;
 
+    let stroykaCount = 0;
+    let issledovanieCount = 0;
+
     data.forEach(row => {
-        const card = createCard(row);
+        let num = 0;
+        if (row.type === "Стройка") {
+            stroykaCount++;
+            num = stroykaCount;
+        } else {
+            issledovanieCount++;
+            num = issledovanieCount;
+        }
+        
+        const card = createCard(row, num);
         if (row.type === "Стройка") {
             listStroyka.appendChild(card);
             hasStroyka = true;
@@ -171,11 +273,15 @@ async function loadQueue() {
 
     if (!hasStroyka) listStroyka.innerHTML = '<p class="empty-text">Нет активных строек.</p>';
     if (!hasIssledovanie) listIssledovanie.innerHTML = '<p class="empty-text">Нет активных исследований.</p>';
+    
+    // Включаем перетаскивание
+    initDragAndDrop();
 }
 
 function createCard(row) {
     const div = document.createElement('div');
     div.className = 'player-card';
+    div.setAttribute('draggable', 'true');
 
     if (editingRowId === row.id) {
         const todayStr = new Date().toISOString().split('T')[0];
@@ -231,7 +337,7 @@ function createCard(row) {
     div.innerHTML = `
         <div class="player-header">
             <div class="player-info-group">
-                <h3>${row.player_name}</h3>
+                                <h3><span class="queue-number">${num}</span> ${row.player_name}</h3>
                 <p>${row.start_date} | ${row.total_days} дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
