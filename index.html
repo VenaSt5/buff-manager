@@ -65,29 +65,30 @@
             </form>
         </section>
 
-        <!-- Фильтр -->
-        <div class="filter-bar">
-            <span>Показать:</span>
-            <div class="radio-group filter-group">
-                <label class="radio-btn">
-                    <input type="radio" name="filter-type" value="Все" checked>
-                    <span>Все</span>
-                </label>
-                <label class="radio-btn">
-                    <input type="radio" name="filter-type" value="Стройка">
-                    <span>Стройка</span>
-                </label>
-                <label class="radio-btn">
-                    <input type="radio" name="filter-type" value="Исследования">
-                    <span>Исследования</span>
-                </label>
+        <!-- Объединенная панель: Фильтр + Копирование -->
+        <div class="control-bar">
+            <div class="filter-group-left">
+                <span>Показать:</span>
+                <div class="radio-group filter-group">
+                    <label class="radio-btn">
+                        <input type="radio" name="filter-type" value="Все" checked>
+                        <span>Все</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="filter-type" value="Стройка">
+                        <span>Стройка</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="filter-type" value="Исследования">
+                        <span>Исследования</span>
+                    </label>
+                </div>
             </div>
-        </div>
-
-        <!-- Кнопки копирования -->
-        <div class="copy-bar">
-            <button class="copy-btn" onclick="copyQueue('Стройка')">Список Стройки</button>
-            <button class="copy-btn" onclick="copyQueue('Исследование')">Список Исследований</button>
+            
+            <div class="copy-group-right">
+                <button class="copy-btn" onclick="copyQueue('Стройка')">Список Стройки</button>
+                <button class="copy-btn" onclick="copyQueue('Исследование')">Список Исследований</button>
+            </div>
         </div>
 
         <!-- Очередь -->
