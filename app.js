@@ -412,4 +412,60 @@ function showToast(message) {
     toast.style.borderRadius = '8px';
     toast.style.zIndex = '1000';
     toast.style.fontSize = '0.9rem';
-    toast.style
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.style.opacity = '1', 10);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => document.body.removeChild(toast), 300);
+    }, 2500);
+}
+
+async function deleteRow(rowId, playerName) {
+    await db.from('queue').delete().eq('id', rowId);
+    await logHistory(`Удален ${playerName}`);
+    await refreshUI();
+}
+
+async function logHistory(event) {
+    const { error } = await db.from('history').insert([{ event: event }]);
+    if (error) console.error("Ошибка записи в историю:", error);
+}
+
+async function loadHistory() {
+    const { data, error } = await db.from('history').select('*').order('id', { ascending: false }).limit(100);
+    if (error) { console.error("Ошибка истории:", error); return; }
+    
+    const list = document.getElementById('history-list');
+    if (!data || data.length === 0) {
+        list.innerHTML = '<p class="empty-text">История пуста.</p>';
+        return;
+    }
+    
+    list.innerHTML = data.map(h => {
+        let rawDate = h.created_at;
+        if (rawDate && !rawDate.endsWith('Z') && !rawDate.includes('+')) {
+            rawDate += 'Z';
+        }
+        const dateObj = new Date(rawDate);
+        
+        const optionsDate = { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' };
+        const optionsTime = { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        
+        let dateString, timeString;
+        try {
+            dateString = dateObj.toLocaleDateString('ru-RU', optionsDate);
+            timeString = dateObj.toLocaleTimeString('ru-RU', optionsTime);
+        } catch (e) {
+            const mskDate = new Date(dateObj.getTime() + (3 * 60 * 60 * 1000));
+            dateString = mskDate.toLocaleDateString('ru-RU');
+            timeString = mskDate.toLocaleTimeString('ru-RU', { hour12: false });
+        }
+        
+        return `<p><span style="color:#9ca3af; font-size:0.75rem;">[${dateString} ${timeString}]</span> ${h.event}</p>`;
+    }).join('');
+}
+
+init();
