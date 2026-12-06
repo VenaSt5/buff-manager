@@ -3,8 +3,8 @@
     --color-1: #fce7f3; /* 1. Очень нежно-розовый */
     --color-2: #fbcfe8; /* 2. Нежно-розовый */
     --color-3: #d1d5db; /* 3. Светло-серый */
-    --color-4: #94a3b8; /* 4. Голубо-серый (для лейблов) */
-    --color-5: #4b5563; /* 5. Темно-серый (для основного текста) */
+    --color-4: #94a3b8; /* 4. Голубо-серый */
+    --color-5: #4b5563; /* 5. Темно-серый */
     
     --bg: var(--color-3); 
     --card-bg: #ffffff; 
@@ -27,13 +27,14 @@ body {
     line-height: 1.3;
 }
 
-.container { max-width: 1200px; margin: 0 auto; }
+/* УМЕНЬШИЛИ ШИРИНУ САЙТА (чтобы не во весь экран) */
+.container { max-width: 1000px; margin: 0 auto; }
 
 header { text-align: center; margin-bottom: 15px; }
 h1 { font-size: 1.5rem; margin-bottom: 3px; color: #831843; }
 
-/* Темно-серый для заголовков колонок */
-h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--color-2); padding-bottom: 5px; color: var(--color-5); }
+/* ЗАГОЛОВКИ КОЛОНОК (Стройка/Исследования) - Темно-серые */
+h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--color-5); padding-bottom: 5px; color: var(--color-5); }
 
 /* Форма добавления */
 .card {
@@ -53,7 +54,6 @@ h2 { font-size: 1.1rem; margin-bottom: 10px; border-bottom: 2px solid var(--colo
 @media (max-width: 600px) { #add-form { grid-template-columns: 1fr; } }
 
 .input-group { display: flex; flex-direction: column; gap: 3px; position: relative; }
-/* Голубо-серый для лейблов */
 .input-group label { font-size: 0.85rem; color: var(--color-4); font-weight: 600; }
 
 input[type="text"], input[type="date"], input[type="number"], input[type="time"] {
@@ -69,7 +69,6 @@ input[type="text"], input[type="date"], input[type="number"], input[type="time"]
 }
 input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); }
 
-/* Радио-кнопки */
 .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .radio-btn input[type="radio"] { display: none; }
 .radio-btn span {
@@ -83,7 +82,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     transition: 0.2s;
     color: var(--color-4); 
 }
-/* Темно-серый текст при выделении */
 .radio-btn input[type="radio"]:checked + span {
     background: var(--color-2); 
     color: var(--color-5); 
@@ -91,7 +89,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     font-weight: 600;
 }
 
-/* Темно-серый текст для кнопки Добавить */
 .primary-btn {
     grid-column: span 2;
     background: var(--color-1); 
@@ -107,7 +104,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .primary-btn:hover { background: var(--color-2); }
 @media (max-width: 600px) { .primary-btn { grid-column: span 1; } }
 
-/* Фильтр (обводка темно-серым) */
+/* Фильтр (обводка темно-серая) */
 .filter-bar {
     display: flex;
     align-items: center;
@@ -119,11 +116,8 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     flex-wrap: wrap;
     font-size: 0.9rem;
-    border-left: 4px solid var(--color-5); /* Темно-серый акцент */
-    border-top: 1px solid var(--color-5); /* Темно-серая обводка */
-    border-bottom: 1px solid var(--color-5);
-    border-right: 1px solid var(--color-5);
-    color: var(--color-4); /* Голубо-серый текст для "Показать" */
+    border: 2px solid var(--color-5); /* Темно-серая обводка */
+    color: var(--color-4);
 }
 
 .custom-select-wrapper { position: relative; }
@@ -152,7 +146,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .dropdown-item:hover { background: var(--color-1); color: var(--accent); }
 
 .copy-bar { display: flex; gap: 10px; margin-bottom: 15px; }
-/* Темно-серый текст для кнопок списков */
 .copy-btn {
     background: var(--color-1); 
     color: var(--color-5); 
@@ -177,49 +170,49 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 .queue-section h2 { font-size: 1rem; color: var(--color-5); margin-bottom: 8px; border-bottom: 2px solid var(--color-3); padding-bottom: 5px; }
 .queue-list { display: flex; flex-direction: column; gap: 8px; }
 
-/* Карточка игрока (с темно-серой обводкой) */
+/* Карточка игрока */
 .player-card {
     background: var(--card-bg);
     padding: 8px 10px; 
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    border: 1px solid var(--color-5); /* Темно-серая обводка */
-    border-left: 4px solid var(--color-5); /* Темно-серый акцент слева */
+    border: 1px solid var(--color-5); 
+    border-left: 4px solid var(--color-5); 
 }
 
 .player-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3px; }
 .player-info-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-/* Темно-серый цвет для ников */
 .player-info-group h3 { font-size: 0.95rem; color: var(--color-5); margin: 0; font-weight: 700; }
 .player-info-group p { font-size: 0.7rem; color: var(--color-4); margin: 0; }
 
-/* --- ИСПРАВЛЕННЫЕ СТАТУСЫ --- */
+/* --- СТАТУСЫ С ЯРКИМ РОЗОВЫМ ГРАДИЕНТОМ --- */
 .status-badge { 
     padding: 2px 8px !important; 
-    border-radius: 12px !important; /* Скруглили сильнее, для красоты */
+    border-radius: 12px !important; 
     font-size: 0.65rem !important; 
     font-weight: bold !important; 
     border: 1px solid rgba(236, 72, 153, 0.2) !important;
-    color: #831843 !important; /* Темно-розовый текст для читаемости */
 }
 
-/* 1. В работе (Самый светлый розовый) */
+/* 1. В работе (Светлый, но заметный) */
 .status-Вработе { 
-    background: linear-gradient(to right, #fdf2f8, #fbcfe8) !important; 
+    background: linear-gradient(to right, #fce7f3, #fbcfe8) !important; 
+    color: #831843 !important; 
 }
 
-/* 2. Ускорено (Средний, более насыщенный розовый) */
+/* 2. Ускорено (Явно розовый, убрали белый) */
 .status-Ускорен { 
-    background: linear-gradient(to right, #fbcfe8, #f9a8d4) !important; 
-    color: #9d174d !important;
+    background: linear-gradient(to right, #fbcfe8, #f472b6) !important; 
+    color: #500724 !important; 
 }
 
-/* 3. Закончено (Самый темный розовый, почти коралловый) */
+/* 3. Закончено (Самый насыщенный, темно-розовый) */
 .status-Закончено { 
-    background: linear-gradient(to right, #f9a8d4, #f472b6) !important; 
-    color: #500724 !important;
+    background: linear-gradient(to right, #f472b6, #ec4899) !important; 
+    color: #ffffff !important; 
+    text-shadow: 0 1px 1px rgba(0,0,0,0.2);
 }
-/* --------------------------- */
+/* ------------------------------------ */
 
 .action-btn { background: transparent; border: none; cursor: pointer; font-size: 0.9rem; opacity: 0.6; transition: 0.2s; padding: 0 2px; color: var(--color-5); }
 .action-btn:hover { opacity: 1; }
@@ -249,17 +242,17 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 2px
 .btn-cancel { background: var(--color-3); color: var(--color-5); border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
 .btn-cancel:hover { background: #bfc5cd; }
 
-/* История (с темно-серой обводкой) */
+/* История (Темно-серый текст и обводка) */
 details.history-section { 
     background: var(--card-bg); 
     border-radius: 10px; 
     box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
     margin-top: 20px; 
+    max-width: 600px; 
     padding: 10px 15px; 
-    border: 1px solid var(--color-5); /* Темно-серая обводка */
-    border-top: 4px solid var(--color-5); /* Темно-серый акцент */
+    border: 2px solid #1f2937;
 }
-details.history-section summary { cursor: pointer; font-size: 0.95rem; font-weight: bold; color: var(--color-5); outline: none; user-select: none; }
+details.history-section summary { cursor: pointer; font-size: 0.95rem; font-weight: bold; color: #1f2937; outline: none; user-select: none; }
 details.history-section summary:hover { color: var(--color-4); }
 .history-list { max-height: 400px; overflow-y: auto; font-size: 0.85rem; margin-top: 10px; border-top: 1px dashed var(--color-3); padding-top: 10px; }
 .history-list p { padding: 6px 0; border-bottom: 1px dashed var(--color-3); color: var(--color-5); margin: 0; }
