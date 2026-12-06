@@ -386,7 +386,7 @@ details.history-section summary:hover { color: var(--color-4); }
 .sender-wrapper {
     flex-grow: 1;
     position: relative;
-    min-width: 140px; /* Задаем минимальную ширину для всей группы */
+    min-width: 70px; /* Задаем минимальную ширину для всей группы */
     display: flex;    /* Выстраиваем поле и крестик в ряд */
     gap: 4px;         /* Расстояние между ними */
 }
