@@ -14,6 +14,8 @@ async function init() {
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
         dateInput.value = new Date().toISOString().split('T')[0];
+        dateInput.value = todayStr;
+        dateInput.max = todayStr; // <--- ВОТ ЭТА СТРОКА ЗАПРЕЩАЕТ БУДУЩИЕ ДАТЫ
     }
     // Убедимся, что поле ручного времени скрыто при старте
     toggleTimeInput();
@@ -176,12 +178,13 @@ function createCard(row) {
     div.className = 'player-card';
 
     if (editingRowId === row.id) {
+        const todayStr = new Date().toISOString().split('T')[0];
         div.innerHTML = `
             <div class="edit-row">
                 <input type="text" id="edit-name-${row.id}" class="edit-input" value="${row.player_name}" placeholder="Ник">
             </div>
             <div class="edit-row">
-                <input type="date" id="edit-date-${row.id}" class="edit-input" value="${row.start_date}">
+                <input type="date" id="edit-date-${row.id}" class="edit-input" value="${row.start_date}" max="${todayStr}">
                 <input type="time" id="edit-time-${row.id}" class="edit-input" value="${row.start_time || '00:00'}">
                 <input type="number" id="edit-days-${row.id}" class="edit-input" value="${row.total_days}" min="1">
             </div>
