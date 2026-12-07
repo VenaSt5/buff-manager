@@ -298,7 +298,7 @@ details.history-section summary:hover { color: var(--color-4); }
 .history-list { 
     max-height: 400px; 
     overflow-y: auto; 
-    font-size: 0.85rem; 
+    font-size: 0.70rem; 
     margin-top: 10px; 
     /* Убрали border-top и padding-top, чтобы данные начинались сразу */
 }
