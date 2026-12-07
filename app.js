@@ -251,7 +251,7 @@ function createCard(row, num) {
         <div class="player-header">
             <div class="player-info-group">
                 <h3><span class="queue-number">${num}</span> ${row.player_name}</h3>
-                <p>${row.start_date} | ${row.total_days} дн.</p>
+                <p>${row.start_date.split('-').reverse().join('.')} | <strong>${row.total_days}</strong> дн.</p>
                 <span class="status-badge ${statusClass}">${statusText}</span>
             </div>
             <div>
