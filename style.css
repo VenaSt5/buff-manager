@@ -214,20 +214,20 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 
 /* 1. В работе (Светлый, но заметный) */
 .status-Вработе { 
-    background: linear-gradient(to right, #fce7f3, #fbcfe8) !important; 
-    color: #831843 !important; 
+    background: linear-gradient(to right, #fce7f3, #fcc6e4) !important; 
+    color: #500724 !important; 
 }
 
 /* 2. Ускорено (Явно розовый, убрали белый) */
 .status-Ускорено { 
-    background: linear-gradient(to right, #fbcfe8, #f472b6) !important; 
+    background: linear-gradient(to right, #fcc6e4, #f397c7) !important; 
     color: #500724 !important; 
 }
 
 /* 3. Закончено (Самый насыщенный, темно-розовый) */
 .status-Закончено { 
-    background: linear-gradient(to right, #f472b6, #ec4899) !important; 
-    color: #ffffff !important; 
+    background: linear-gradient(to right, #f397c7, #f171b1) !important; 
+    color: #500724 !important; 
     text-shadow: 0 1px 1px rgba(0,0,0,0.2);
 }
 /* ------------------------------------ */
