@@ -287,7 +287,7 @@ details.history-section {
 
 details.history-section summary { 
     cursor: pointer; 
-    font-size: 0.75rem; 
+    font-size: 0.80rem; 
     font-weight: bold; 
     color: var(--color-5); 
     outline: none; 
@@ -446,6 +446,11 @@ details.history-section summary:hover { color: var(--color-4); }
 
 /* --- ПОДВАЛ САЙТА (ФУТЕР) --- */
 .site-footer {
+    display: flex; /* Выстраиваем картинку и текст в строку */
+    justify-content: center; /* Центрируем по горизонтали */
+    align-items: center; /* Выравниваем по вертикали */
+    gap: 8px; /* Расстояние между картинкой и текстом */
+
     text-align: center;
     margin-top: 40px; /* Отступ сверху, чтобы не прилипало к истории */
     margin-bottom: 20px; /* Отступ снизу */
@@ -454,11 +459,20 @@ details.history-section summary:hover { color: var(--color-4); }
     letter-spacing: 1px;
     font-weight: 600;
     opacity: 0.8; /* Делаем текст чуть прозрачным */
+    transition: 0.3s;
 }
 
 /* Небольшой эффект при наведении (по желанию) */
 .site-footer:hover {
     opacity: 1;
     color: var(--color-5); /* Темнеет при наведении */
-    transition: 0.3s;
 }
+
+/* Стили для самой иконки */
+.footer-icon {
+    height: 20px; /* Высота иконки */
+    width: auto;  /* Ширина подстроится автоматически */
+    border-radius: 4px; /* Немного скруглим, если картинка квадратная */
+    vertical-align: middle;
+}
+
