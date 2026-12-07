@@ -443,3 +443,22 @@ details.history-section summary:hover { color: var(--color-4); }
     margin-bottom: 5px; /* Уменьшили отступ снизу у заголовка */
     border-bottom: none; /* Убрали старую линию под заголовком */
 }
+
+/* --- ПОДВАЛ САЙТА (ФУТЕР) --- */
+.site-footer {
+    text-align: center;
+    margin-top: 40px; /* Отступ сверху, чтобы не прилипало к истории */
+    margin-bottom: 20px; /* Отступ снизу */
+    font-size: 0.8rem;
+    color: var(--color-4); /* Голубо-серый цвет, чтобы не отвлекать внимание */
+    letter-spacing: 1px;
+    font-weight: 600;
+    opacity: 0.8; /* Делаем текст чуть прозрачным */
+}
+
+/* Небольшой эффект при наведении (по желанию) */
+.site-footer:hover {
+    opacity: 1;
+    color: var(--color-5); /* Темнеет при наведении */
+    transition: 0.3s;
+}
