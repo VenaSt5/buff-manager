@@ -131,7 +131,7 @@ async function addQueueItem(e) {
         document.getElementById('player-search').value = "";
         document.getElementById('selected-player-value').value = "";
         
-        await logHistory(`Добавлен ${playerName} (${type}) на ${days} дн.`);
+        await logHistory(`Добавлен(а) ${playerName} (${type}) на ${days} дн.`);
         await refreshUI();
     }
 }
@@ -329,15 +329,15 @@ async function applyBuff(rowId, percent, delta) {
     let logMsg = "";
     if (currentWho) {
         if (delta > 0) {
-            logMsg = `${row.player_name} получил ${percent}% от ${currentWho}`;
+            logMsg = `${row.player_name} получил(а) ${percent}% от ${currentWho}`;
         } else {
-            logMsg = `${row.player_name} потерял ${percent}% от ${currentWho}`;
+            logMsg = `${row.player_name} потерял(а) ${percent}% от ${currentWho}`;
         }
     } else {
         if (delta > 0) {
-            logMsg = `${row.player_name} получил ${percent}%`;
+            logMsg = `${row.player_name} получил(а) ${percent}%`;
         } else {
-            logMsg = `${row.player_name} потерял ${percent}%`;
+            logMsg = `${row.player_name} потерял(а) ${percent}%`;
         }
     }
     
@@ -397,7 +397,7 @@ window.saveEdit = async function(rowId) {
         alert("Ошибка при сохранении: " + error.message);
     } else {
         editingRowId = null;
-        let logMsg = `Изменен ${oldName}`;
+        let logMsg = `Изменен(а) ${oldName}`;
         if (oldName !== newName) logMsg += ` -> ${newName}`;
         await logHistory(logMsg);
         await refreshUI();
@@ -486,7 +486,7 @@ function showToast(message) {
 
 async function deleteRow(rowId, playerName) {
     await db.from('queue').delete().eq('id', rowId);
-    await logHistory(`Удален ${playerName}`);
+    await logHistory(`Удален(а) ${playerName}`);
     await refreshUI();
 }
 
