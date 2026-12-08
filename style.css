@@ -185,7 +185,16 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(236, 72, 1
 }
 @media (max-width: 900px) { #queue-container { grid-template-columns: 1fr; } }
 
-.queue-section h2 { font-size: 1rem; color: var(--color-5); margin-bottom: 8px; border-bottom: 2px solid var(--color-3); padding-bottom: 5px; }
+.queue-section h2 { 
+    font-size: 1rem; 
+    color: var(--color-5); 
+    margin-bottom: 8px; 
+    border-bottom: 2px solid var(--color-3); 
+    padding-bottom: 5px;
+    justify-content: center; /* Центрируем по горизонтали */
+    align-items: center; /* Выравниваем по вертикали */
+}
+
 .queue-list { display: flex; flex-direction: column; gap: 8px; }
 
 /* Карточка игрока */
