@@ -9,15 +9,32 @@ let playersList = [];
 let currentFilter = "Все";
 let editingRowId = null;
 
+function getTodayStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
 async function init() {
+    // --- ПРОВЕРКА СОХРАНЕННОЙ ВКЛАДКИ ---
+    const savedTab = localStorage.getItem('currentTab') || 'manager';
+    switchTab(savedTab); // Восстанавливаем вкладку при загрузке
+
     const dateInput = document.getElementById('add-date');
     if (dateInput) {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = getTodayStr();
         dateInput.value = todayStr;
         dateInput.max = todayStr;
     }
     toggleTimeInput();
 
+    // Восстанавливаем сохраненный фильтр типа
+    const savedFilter = localStorage.getItem('queueFilter') || 'Все';
+    const filterRadio = document.querySelector(`input[name="filter-type"][value="${savedFilter}"]`);
+    if (filterRadio) {
+        filterRadio.checked = true;
+        currentFilter = savedFilter;
+    }
+    
     await refreshUI();
     
     document.getElementById('add-form').addEventListener('submit', addQueueItem);
@@ -62,6 +79,7 @@ async function init() {
     document.querySelectorAll('input[name="filter-type"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
             currentFilter = e.target.value;
+            localStorage.setItem('queueFilter', currentFilter);
             loadQueue();
         });
     });
@@ -99,7 +117,7 @@ async function addQueueItem(e) {
 
     if (timeMode === 'now') {
         const now = new Date();
-        start_date = now.toISOString().split('T')[0];
+        start_date = getTodayStr();
         start_time = now.toTimeString().split(' ')[0];
     } else {
         start_date = document.getElementById('add-date').value;
@@ -196,9 +214,10 @@ function createCard(row, num) {
     const div = document.createElement('div');
     div.className = 'player-card';
     div.setAttribute('draggable', 'true');
+    div.setAttribute('data-id', row.id);
 
     if (editingRowId === row.id) {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = getTodayStr();
         div.innerHTML = `
             <div class="edit-row">
                 <input type="text" id="edit-name-${row.id}" class="edit-input" value="${row.player_name}" placeholder="Ник">
@@ -250,9 +269,11 @@ function createCard(row, num) {
     div.innerHTML = `
         <div class="player-header">
             <div class="player-info-group">
-                <h3><span class="queue-number">${num}</span> ${row.player_name}</h3>
+                <h3 onclick="copyNick('${row.player_name.replace(/'/g, "\\'")}')" style="cursor: pointer;" title="Нажмите, чтобы скопировать ник">
+                    <span class="queue-number">${num}</span> ${row.player_name}
+                </h3>
                 <p>${row.start_date.split('-').reverse().join('.')} | <strong>${row.total_days} дн.</strong></p>
-                <span class="status-badge ${statusClass}">${statusText}</span>
+                <span class="status-badge ${statusClass}" id="status-${row.id}">${statusText}</span>
             </div>
             <div>
                 <button class="action-btn" onclick="startEdit(${row.id})" title="Редактировать">✏️</button>
@@ -261,8 +282,8 @@ function createCard(row, num) {
         </div>
         
         <div class="progress-container">
-            <span class="progress-text">${rem} дн.</span>
-            <progress value="${progressVal}" max="100"></progress>
+            <span class="progress-text" id="rem-text-${row.id}">${rem} дн.</span>
+            <progress id="progress-${row.id}" value="0" max="100" data-target="${progressVal}"></progress>
         </div>
 
         <div class="buff-row">
@@ -284,7 +305,7 @@ function createCard(row, num) {
 function createBuffGroup(percent, count, rowId) {
     return `
         <div class="buff-btn-group">
-            <button onclick="applyBuff(${rowId}, '${percent}', 1)">${percent}% - ${count}</button>
+            <button id="buff-${percent}-${rowId}" onclick="applyBuff(${rowId}, '${percent}', 1)">${percent}% - ${count}</button>
             <button class="minus" onclick="applyBuff(${rowId}, '${percent}', -1)">-</button>
         </div>
     `;
@@ -298,34 +319,54 @@ async function applyBuff(rowId, percent, delta) {
     const currentVal = row[colBuff] || 0;
     if (delta < 0 && currentVal <= 0) return;
 
-    const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
+    // Определяем отправителя: из базы или из поля ввода (если в базе пусто)
+    let currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
+    if (!currentWho) {
+        const senderInput = document.getElementById(`sender-search-${rowId}`);
+        if (senderInput) currentWho = senderInput.value.trim();
+    }
 
+    // Сохраняем отправителя во все три поля (если он есть и баф добавляется)
+    if (currentWho && delta > 0) {
+        await db.from('queue').update({
+            sender_5: currentWho,
+            sender_10: currentWho,
+            sender_15: currentWho
+        }).eq('id', rowId);
+    }
+
+    // Обновляем баф у получателя
     await db.from('queue').update({ [colBuff]: currentVal + delta }).eq('id', rowId);
 
-    const { data: otherRows } = await db.from('queue').select('*')
+    // Объявляем заранее, чтобы были доступны в конце функции
+    let otherRows = [];
+    let senderRows = [];
+
+    // Другие задачи этого же игрока (того же типа)
+    const { data: otherData } = await db.from('queue').select('*')
         .eq('player_name', row.player_name).eq('type', row.type).neq('id', rowId);
-    
-    if (otherRows) {
-        for (let oRow of otherRows) {
-            const oVal = oRow[colBuff] || 0;
-            if (delta < 0 && oVal <= 0) continue;
-            await db.from('queue').update({ [colBuff]: oVal + delta }).eq('id', oRow.id);
-        }
+    otherRows = otherData || [];
+
+    for (let oRow of otherRows) {
+        const oVal = oRow[colBuff] || 0;
+        if (delta < 0 && oVal <= 0) continue;
+        await db.from('queue').update({ [colBuff]: oVal + delta }).eq('id', oRow.id);
     }
 
+    // Задачи отправителя (того же типа)
     if (currentWho && currentWho !== row.player_name) {
-        const { data: senderRows } = await db.from('queue').select('*')
+        const { data: senderData } = await db.from('queue').select('*')
             .eq('player_name', currentWho).eq('type', row.type);
-        
-        if (senderRows) {
-            for (let sRow of senderRows) {
-                const sVal = sRow[colBuff] || 0;
-                if (delta < 0 && sVal <= 0) continue;
-                await db.from('queue').update({ [colBuff]: sVal + delta }).eq('id', sRow.id);
-            }
+        senderRows = senderData || [];
+
+        for (let sRow of senderRows) {
+            const sVal = sRow[colBuff] || 0;
+            if (delta < 0 && sVal <= 0) continue;
+            await db.from('queue').update({ [colBuff]: sVal + delta }).eq('id', sRow.id);
         }
     }
 
+    // Логирование
     let logMsg = "";
     if (currentWho) {
         if (delta > 0) {
@@ -340,26 +381,99 @@ async function applyBuff(rowId, percent, delta) {
             logMsg = `${row.player_name} потерял(а) ${percent}% (${row.type})`;
         }
     }
-    
     await logHistory(logMsg);
-    await refreshUI();
+
+    // Точечно обновляем карточки (без перерисовки всей очереди)
+    await updateCardStats(rowId);
+    for (let oRow of otherRows) {
+        await updateCardStats(oRow.id);
+    }
+    for (let sRow of senderRows) {
+        await updateCardStats(sRow.id);
+    }
+
+    // Обновляем историю
+    await loadHistory();
+}
+
+async function updateCardStats(rowId) {
+    const { data: row, error } = await db.from('queue').select('*').eq('id', rowId).single();
+    if (error || !row) return;
+
+    const card = document.querySelector(`.player-card[data-id="${rowId}"]`);
+    if (!card) return;
+
+    // Пересчитываем остаток
+    const startDateTimeStr = `${row.start_date}T${row.start_time || '00:00:00'}`;
+    const startDate = new Date(startDateTimeStr);
+    const today = new Date();
+    let diffMs = today - startDate;
+    if (diffMs < 0) diffMs = 0;
+    let passedDays = diffMs / (1000 * 60 * 60 * 24);
+
+    const b5 = row.buff_5 || 0;
+    const b10 = row.buff_10 || 0;
+    const b15 = row.buff_15 || 0;
+
+    let rem = Math.max(0, row.total_days - passedDays);
+    rem = rem * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
+    rem = Math.round(rem * 100) / 100;
+
+    let statusText = "В работе";
+    let statusClass = "status-Вработе";
+    if (rem < 10.99) {
+        statusText = "Закончено";
+        statusClass = "status-Закончено";
+    } else if (b5 > 0 || b10 > 0 || b15 > 0) {
+        statusText = "Ускорено";
+        statusClass = "status-Ускорено";
+    }
+
+    const progressVal = Math.max(0, Math.min(100, (rem / row.total_days) * 100));
+
+    // МЕНЯЕМ ТЕКСТ, А НЕ ПЕРЕСОЗДАЁМ КАРТОЧКУ
+    const remTextEl = card.querySelector(`#rem-text-${rowId}`);
+    const progressEl = card.querySelector(`#progress-${rowId}`);
+    const statusEl = card.querySelector(`#status-${rowId}`);
+
+    if (remTextEl) remTextEl.textContent = `${rem} дн.`;
+    if (progressEl) progressEl.value = progressVal;
+    if (statusEl) {
+        statusEl.textContent = statusText;
+        statusEl.className = `status-badge ${statusClass}`;
+    }
+
+    const buff5El = card.querySelector(`#buff-5-${rowId}`);
+    const buff10El = card.querySelector(`#buff-10-${rowId}`);
+    const buff15El = card.querySelector(`#buff-15-${rowId}`);
+    if (buff5El) buff5El.textContent = `5% - ${b5}`;
+    if (buff10El) buff10El.textContent = `10% - ${b10}`;
+    if (buff15El) buff15El.textContent = `15% - ${b15}`;
+
+    const senderInput = card.querySelector(`#sender-search-${rowId}`);
+    if (senderInput) {
+        const currentWho = row.sender_5 || row.sender_10 || row.sender_15 || "";
+        if (document.activeElement !== senderInput) {
+            senderInput.value = currentWho;
+        }
+    }
 }
 
 async function updateSender(rowId, newWho, b5, b10, b15) {
-    const updateData = {};
-    if (b5 > 0) updateData['sender_5'] = newWho || null;
-    if (b10 > 0) updateData['sender_10'] = newWho || null;
-    if (b15 > 0) updateData['sender_15'] = newWho || null;
+    const updateData = {
+        sender_5: newWho || null,
+        sender_10: newWho || null,
+        sender_15: newWho || null
+    };
     
-    if (Object.keys(updateData).length > 0) {
-        await db.from('queue').update(updateData).eq('id', rowId);
-        await loadQueue();
-    }
+    await db.from('queue').update(updateData).eq('id', rowId);
+    await updateCardStats(rowId);
 }
 
 async function clearSender(rowId) {
     await db.from('queue').update({ sender_5: null, sender_10: null, sender_15: null }).eq('id', rowId);
-    await loadQueue();
+    await updateCardStats(rowId);
+
 }
 
 window.startEdit = function(rowId) {
@@ -536,12 +650,12 @@ window.openSenderDropdown = function(rowId, b5, b10, b15) {
     document.querySelectorAll('.sender-dropdown').forEach(el => el.classList.remove('active'));
     
     const dropdown = document.getElementById(`sender-dropdown-${rowId}`);
-    const input = document.getElementById(`sender-search-${rowId}`);
+    // const input = document.getElementById(`sender-search-${rowId}`);
     
     // Если в поле уже введено имя, сбрасываем его при фокусе для удобства поиска
-    if (input.value) {
-        input.value = "";
-    }
+    // if (input.value) {
+       // input.value = "";
+    //}
     
     renderSenderList(playersList, rowId, b5, b10, b15);
 };
@@ -664,7 +778,17 @@ async function saveNewOrder(container) {
 init();
 
 setInterval(() => {
+    // Обновляем дату в поле (на случай смены дня)
+    const dateInput = document.getElementById('add-date');
+    if (dateInput) {
+        const todayStr = getTodayStr();
+        if (dateInput.value !== todayStr) {
+            dateInput.value = todayStr;
+            dateInput.max = todayStr;
+        }
+    }
+    
     if (editingRowId === null) {
-        loadQueue();
+        updateQueueStats();
     }
 }, 30000);
