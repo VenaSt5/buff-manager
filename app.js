@@ -283,7 +283,7 @@ function createCard(row, num) {
         
         <div class="progress-container">
             <span class="progress-text" id="rem-text-${row.id}">${rem} дн.</span>
-            <progress id="progress-${row.id}" value="0" max="100" data-target="${progressVal}"></progress>
+            <progress id="progress-${row.id}" value="${progressVal}" max="100"></progress>
         </div>
 
         <div class="buff-row">
