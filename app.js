@@ -775,6 +775,11 @@ async function saveNewOrder(container) {
     await loadQueue();
 }
 
+window.switchTab = function(tabId) {
+    // В этой версии только одна вкладка "manager", поэтому просто загружаем очередь
+    loadQueue();
+};
+
 init();
 
 setInterval(() => {
@@ -786,9 +791,5 @@ setInterval(() => {
             dateInput.value = todayStr;
             dateInput.max = todayStr;
         }
-    }
-    
-    if (editingRowId === null) {
-        updateQueueStats();
     }
 }, 30000);
