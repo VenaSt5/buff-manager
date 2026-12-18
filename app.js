@@ -253,6 +253,15 @@ function createCard(row, num) {
     rem = rem * Math.pow(0.95, b5) * Math.pow(0.90, b10) * Math.pow(0.85, b15);
     rem = Math.round(rem * 100) / 100;
 
+    // Сколько всего 15% нужно, чтобы дойти до 10.99
+    let needTotal = 0;
+    if (row.total_days > 10.99) {
+        needTotal = Math.ceil(Math.log(10.99 / row.total_days) / Math.log(0.85));
+        if (needTotal < 0) needTotal = 0;
+    }
+    const doneBuffs = (row.buff_5 || 0) + (row.buff_10 || 0) + (row.buff_15 || 0);
+    // или const doneBuffs = row.buff_15 || 0; если считать только 15%
+
     let statusText = "В работе";
     let statusClass = "status-Вработе";
     if (rem < 10.99) {
@@ -284,6 +293,7 @@ function createCard(row, num) {
         <div class="progress-container">
             <span class="progress-text" id="rem-text-${row.id}">${rem} дн.</span>
             <progress id="progress-${row.id}" value="${progressVal}" max="100"></progress>
+            <span class="buff-progress" id="buff-progress-${row.id}">${doneBuffs}/${needTotal}</span>
         </div>
 
         <div class="buff-row">
@@ -449,6 +459,17 @@ async function updateCardStats(rowId) {
     if (buff5El) buff5El.textContent = `5% - ${b5}`;
     if (buff10El) buff10El.textContent = `10% - ${b10}`;
     if (buff15El) buff15El.textContent = `15% - ${b15}`;
+
+    const buffProgEl = card.querySelector(`#buff-progress-${rowId}`);
+    if (buffProgEl) {
+        const doneBuffs = b5 + b10 + b15;
+        let needTotal = 0;
+        if (row.total_days > 10.99) {
+            needTotal = Math.ceil(Math.log(10.99 / row.total_days) / Math.log(0.85));
+            if (needTotal < 0) needTotal = 0;
+        }
+        buffProgEl.textContent = `${doneBuffs}/${needTotal}`;
+    }
 
     const senderInput = card.querySelector(`#sender-search-${rowId}`);
     if (senderInput) {
